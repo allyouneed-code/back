@@ -1,4 +1,6 @@
-from .user_api import user_bp
+from app.api.user_api import ns as user_ns
+from app.extensions import api
 
 def register_blueprints(app):
-    app.register_blueprint(user_bp, url_prefix='/api/user')
+    # 注册所有命名空间
+    api.add_namespace(user_ns)
