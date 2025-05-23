@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime
 from app.extensions import db
 from app.models.engineering import Engineering
@@ -15,7 +16,10 @@ class EngineeringDao:
     @staticmethod
     def create_engineering(engineering_data):
         """创建新工程"""
+        new_id = str(uuid.uuid4())
         new_engineering = Engineering(
+            # id =Tools.generate_id(PROJECT_ID),
+            id=new_id,
             engineering_id=engineering_data['engineering_id'],
             project_id=engineering_data['project_id'],
             user_id=engineering_data['user_id'],
