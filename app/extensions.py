@@ -3,7 +3,7 @@ from flask_migrate import Migrate
 from flask_jwt_extended import JWTManager
 from flask_cors import CORS
 from flask_restx import Api
-from errors import register_error_handlers
+from app.errors import register_error_handlers
 
 # 初始化所有扩展
 db = SQLAlchemy()
