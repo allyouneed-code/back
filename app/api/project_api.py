@@ -16,7 +16,7 @@ class ProjectListResource(Resource):
         projects = ProjectService.get_all_projects()
         return ApiResponse.success([project.to_dict() for project in projects])
 
-    @project_ns.doc(description="创建新项目（接口名称）")
+    @project_ns.doc(description="创建项目")
     @project_ns.response(201, '创建成功')
     @project_ns.response(400, '请求参数错误')
     def post(self):
