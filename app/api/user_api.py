@@ -16,11 +16,11 @@ class UserListResource(Resource):
         users = UserServices.get_all_users()
         return ApiResponse.success([user.to_dict() for user in users])
 
-    @ns.doc('create_user')
+    @ns.doc(description="创建新用户111（接口名称）")
     @ns.response(201, '创建成功')
     @ns.response(400, '请求参数错误')
     def post(self):
-        """创建新用户"""
+        """创建新用户啊（接口方法描述）"""
         data = request.get_json()
         user = UserServices.create_user(data)
         return ApiResponse.success(user.to_dict(), status_code=201)
@@ -35,12 +35,15 @@ class UserResource(Resource):
         """获取指定用户信息"""
         user = UserServices.get_user_by_id(user_id)
         if user:
-            return ApiResponse.success(user.to_dict())
+            return ApiResponse.success(user.to_dict(),"用户已找到")
         return ApiResponse.error({"msg": "User not found"})
 
     @ns.doc('update_user')
     @ns.response(200, '更新成功')
     @ns.response(404, '用户未找到')
+    @ns.response(400, '请求错误')
+    @ns.response(401, '未登录')
+    @ns.response(403, '未授权')
     def put(self, user_id):
         """更新用户信息"""
         data = request.get_json()

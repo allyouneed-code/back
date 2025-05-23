@@ -1,6 +1,6 @@
 from functools import wraps
 from flask import request, g
-from ..exceptions.auth import AuthenticationError, AuthorizationError
+from ..exceptions.custom_exceptions import AuthenticationError, AuthorizationError
 from ..utils.helpers import Helper
 
 def require_auth(f):
