@@ -8,3 +8,4 @@ flask-limiter
 flask-restx
 flask-talisman
 flask-caching
+mysqlclient
