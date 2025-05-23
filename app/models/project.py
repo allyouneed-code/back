@@ -1,0 +1,28 @@
+from app.extensions import db
+from sqlalchemy import SmallInteger
+
+
+class Project(db.Model):
+    __tablename__ = 'project'
+    id = db.Column(db.Integer, primary_key=True) # 主键
+    project_id=db.Column(db.String(255),primary_key=False,unique=True,nullable=False,comment='项目id')# 项目id，唯一，非空
+    project_name = db.Column(db.String(255), nullable=False,unique=True,comment='项目名称') # 项目名称，非空
+    project_description = db.Column(db.String(255), nullable=True,comment='项目描述')# 项目描述，可空
+    start_time = db.Column(db.DateTime, nullable=False, comment='开始时间')  # 开始时间，非空
+    user_id = db.Column(db.String(255), nullable=False, comment='用户id')  # 用户id，非空
+    end_time = db.Column(db.DateTime, nullable=False, comment='结束时间')  # 结束时间，非空
+    project_status = db.Column(SmallInteger, nullable=False, comment='项目状态(0进行中，1已完成)')
+    is_deleted = db.Column(SmallInteger, nullable=False, comment='0代表未删除；1代表删除')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'projectId':self.project_id,
+            'projectName':self.project_name,
+            'projectDescription':self.project_description,
+            'startTime':self.start_time,
+            'endTime':self.end_time,
+            'userId': self.user_id,
+            'projectStatus':self.project_status,
+            'idDeleted':self.is_deleted
+        }
