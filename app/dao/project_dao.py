@@ -1,43 +1,71 @@
 # 导入数据库实例和模型
 from app.extensions import db
 from app.models.project import Project
+from app.exceptions import DatabaseError
+from sqlalchemy.exc import SQLAlchemyError
 
 class ProjectDAO:
     @staticmethod
     def get_all_projects():
         """获取所有项目"""
-        return Project.query.all()
+        try:
+            return Project.query.filter_by(is_deleted=0).all()
+        except SQLAlchemyError as e:
+            raise DatabaseError(f"获取项目列表失败: {str(e)}")
 
     @staticmethod
     def get_project_by_id(project_id):
         """根据项目ID获取项目"""
-        return Project.query.filter_by(project_id=project_id).first()
+        try:
+            return Project.query.filter_by(project_id=project_id, is_deleted=0).first()
+        except SQLAlchemyError as e:
+            raise DatabaseError(f"获取项目失败: {str(e)}")
+
+    @staticmethod
+    def get_project_by_name(project_name):
+        """根据项目名称获取项目"""
+        try:
+            return Project.query.filter_by(project_name=project_name, is_deleted=0).first()
+        except SQLAlchemyError as e:
+            raise DatabaseError(f"获取项目失败: {str(e)}")
 
     @staticmethod
     def add_project(project_data):
         """添加新项目"""
-        new_project = Project(**project_data)
-        db.session.add(new_project)
-        db.session.commit()
-        return new_project
+        try:
+            new_project = Project(**project_data)
+            db.session.add(new_project)
+            db.session.commit()
+            return new_project
+        except SQLAlchemyError as e:
+            db.session.rollback()
+            raise DatabaseError(f"创建项目失败: {str(e)}")
 
     @staticmethod
     def update_project(project_id, update_data):
         """更新项目信息"""
-        project = Project.query.filter_by(project_id=project_id).first()
-        if project:
-            for key, value in update_data.items():
-                setattr(project, key, value)
-            db.session.commit()
-            return project
-        return None
+        try:
+            project = Project.query.filter_by(project_id=project_id, is_deleted=0).first()
+            if project:
+                for key, value in update_data.items():
+                    setattr(project, key, value)
+                db.session.commit()
+                return project
+            return None
+        except SQLAlchemyError as e:
+            db.session.rollback()
+            raise DatabaseError(f"更新项目失败: {str(e)}")
 
     @staticmethod
     def delete_project(project_id):
-        """删除项目"""
-        project = Project.query.filter_by(project_id=project_id).first()
-        if project:
-            db.session.delete(project)
-            db.session.commit()
-            return True
-        return False
+        """删除项目（软删除）"""
+        try:
+            project = Project.query.filter_by(project_id=project_id, is_deleted=0).first()
+            if project:
+                project.is_deleted = 1
+                db.session.commit()
+                return True
+            return False
+        except SQLAlchemyError as e:
+            db.session.rollback()
+            raise DatabaseError(f"删除项目失败: {str(e)}")
