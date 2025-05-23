@@ -1,4 +1,4 @@
-from app.api.engineering_api import ns as engineering_ns
+from app.api.engineering_api import engineering_ns as engineering_ns
 from app.api.user_api import ns as user_ns
 from app.api.project_api import project_ns as project
 from app.api.document_api import document_ns as document

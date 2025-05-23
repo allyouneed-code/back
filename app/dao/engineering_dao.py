@@ -26,7 +26,7 @@ class EngineeringDao:
             engineering_description=engineering_data['engineering_description'],
             engineering_status=engineering_data['engineering_status'],
             engineering_template=engineering_data['engineering_template'],
-            is_delete=0
+            is_deleted=engineering_data.get('is_deleted', 0)  # 提供默认值
         )
         db.session.add(new_engineering)
         db.session.commit()
