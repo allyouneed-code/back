@@ -3,6 +3,7 @@ from app.dao.project_dao import ProjectDAO
 from app.exceptions import ValidationError, BusinessError
 from app.utils.validators import Validator
 from datetime import datetime
+from app.utils import helpers
 
 class ProjectService:
     @staticmethod
@@ -30,8 +31,8 @@ class ProjectService:
 
         # 验证时间格式和逻辑
         try:
-            start_time = datetime.fromisoformat(project_data['start_time'].replace('Z', '+00:00'))
-            end_time = datetime.fromisoformat(project_data['end_time'].replace('Z', '+00:00'))
+            start_time = datetime.fromisoformat(project_data['start_time'].replace('Z', '+08:00')).date()
+            end_time = datetime.fromisoformat(project_data['end_time'].replace('Z', '+08:00')).date()
             if end_time <= start_time:
                 raise ValidationError("结束时间必须晚于开始时间")
         except ValueError:
@@ -40,6 +41,10 @@ class ProjectService:
         # 设置默认值
         project_data['project_status'] = project_data.get('project_status', 0)  # 默认为进行中
         project_data['is_deleted'] = project_data.get('is_deleted', 0)  # 默认为未删除
+
+        # 设置project_Id和id
+        project_data["id"] = helpers.Helper.generate_uuid()
+        project_data["project_id"] = helpers.Helper.generate_id("GC")
 
         # 检查项目名称是否已存在
         if ProjectDAO.get_project_by_name(project_data['project_name']):

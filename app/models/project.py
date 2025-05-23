@@ -4,7 +4,7 @@ from sqlalchemy import SmallInteger
 
 class Project(db.Model):
     __tablename__ = 'project'
-    id = db.Column(db.Integer, primary_key=True) # 主键
+    id = db.Column(db.String(255), primary_key=True) # 主键
     project_id=db.Column(db.String(255),primary_key=False,unique=True,nullable=False,comment='项目id')# 项目id，唯一，非空
     project_name = db.Column(db.String(255), nullable=False,unique=True,comment='项目名称') # 项目名称，非空
     project_description = db.Column(db.String(255), nullable=True,comment='项目描述')# 项目描述，可空
@@ -24,5 +24,5 @@ class Project(db.Model):
             'endTime':self.end_time,
             'userId': self.user_id,
             'projectStatus':self.project_status,
-            'idDeleted':self.is_deleted
+            'isDeleted':self.is_deleted
         }
