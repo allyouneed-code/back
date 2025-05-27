@@ -16,7 +16,6 @@ class Engineering(db.Model):
     engineering_description = db.Column(db.String(255), nullable=True, comment='工程描述，可以为空')
     is_deleted = db.Column(db.SmallInteger, nullable=False, default=0, comment='是否删除，0-未删除，1-已删除')
     engineering_status = db.Column(db.SmallInteger, nullable=False, default=0, comment='工程状态，0-进行中，1-已完成')
-    engineering_template = db.Column(db.String(255), nullable=False, comment='工程模板')
 
     def to_dict(self):
         return {
