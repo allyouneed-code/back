@@ -35,4 +35,9 @@ class EngineeringListResource(Resource):
         new_engineering = EngineeringServices.create_engineering(data)
         return ApiResponse.success(new_engineering,"成功创建工程")
 
+    def put(self):
+        """"更新工程"""
+        data = request.get_json()
+        # update_engineering = EngineeringServices.update_engineering(engineering_id)
+        # return ApiResponse.success(update_engineering, "成功创建工程")
 
