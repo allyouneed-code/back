@@ -12,6 +12,11 @@ class EngineeringServices:
     def get_engineering_by_all():
         return EngineeringDao.get_engineering_by_all()
 
+    @staticmethod
+    # 通过id获取
+    def get_engineering_by_id(engineering_id):
+        return EngineeringDao.get_engineering_by_id(engineering_id)
+
 
     @staticmethod
     # 创建工程
@@ -19,7 +24,7 @@ class EngineeringServices:
 
            try:
                # 验证必填字段
-               required_fields = ['engineering_name', 'project_id','user_group_id','user_id', 'test_level', 'engineering_template', 'create_time']
+               required_fields = ['engineering_name', 'project_id','user_group_id','user_id', 'test_level', 'create_time']
                missing_field = [field for field in required_fields if field not in engineering_data]
                if missing_field:
                    raise ValidationError(f"缺少必填字段: {', '.join(missing_field)}")
@@ -54,7 +59,7 @@ class EngineeringServices:
     def update_engineering(engineering_id, updated_data):
         try:
             # 1. 查询是否存在
-            engineering = EngineeringDao.update_engineering(engineering_id)
+            engineering = EngineeringDao.get_engineering_by_id(engineering_id)
             if not engineering or engineering.is_deleted:
                 raise BusinessError("要更新的工程不存在")
 
@@ -84,3 +89,8 @@ class EngineeringServices:
         except BusinessError as e:
             db.session.rollback()
             raise e
+
+    @staticmethod
+    def delete_engineering(engineering_id):
+    # 软删除工程
+        return EngineeringDao.delete_engineering(engineering_id)
