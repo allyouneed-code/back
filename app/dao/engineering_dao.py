@@ -58,7 +58,7 @@ class EngineeringDao:
     @staticmethod
     def get_engineering_by_name(engineering_name):
         # 根据工程名称获取工程
-        return Engineering.query.filter_by(Engineering.engineering_name==engineering_name,Engineering.is_deleted==0).first()
+        return Engineering.query.filter(Engineering.engineering_name==engineering_name,Engineering.is_deleted==0).first()
 
     @staticmethod
     def get_engineering_by_id(engineering_id):
