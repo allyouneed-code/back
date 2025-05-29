@@ -89,3 +89,8 @@ class EngineeringServices:
         except BusinessError as e:
             db.session.rollback()
             raise e
+
+    @staticmethod
+    def delete_engineering(engineering_id):
+    # 软删除工程
+        return EngineeringDao.delete_engineering(engineering_id)

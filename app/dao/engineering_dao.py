@@ -1,8 +1,5 @@
 import uuid
 from datetime import datetime
-
-from pymysql import IntegrityError
-
 from app.extensions import db
 from app.models.engineering import Engineering
 
@@ -67,7 +64,7 @@ class EngineeringDao:
 
     @staticmethod
     def update_engineering(engineering_id, data):
-        # 查询工程
+        # 更新工程
         data1 = Engineering.query.filter(Engineering.engineering_id == engineering_id).first()
         if not data1:
             raise ValueError(f"未找到工程，engineering_id: {engineering_id}")
@@ -94,6 +91,25 @@ class EngineeringDao:
             db.session.commit()
             db.session.refresh(data1)  # 可选
             return data1
-        except IntegrityError as e:
+        except TypeError as e:
             db.session.rollback()
             raise ValueError("更新失败，可能违反了数据库约束") from e
+
+    @staticmethod
+    def delete_engineering(engineering_id):
+        # 删除工程
+        try:
+            # 查询工程
+            engineering = Engineering.query.filter(Engineering.engineering_id == engineering_id).first()
+            if engineering:
+                # 软删除工程
+                engineering.is_deleted = 1
+                db.session.commit()
+                return True
+            else:
+                return False
+        except TypeError as e:
+            db.session.rollback()
+            raise ValueError(f"删除工程失败: {str(e)}")
+
+
