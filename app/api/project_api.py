@@ -16,14 +16,14 @@ class ProjectListResource(Resource):
         projects = ProjectService.get_all_projects()
         return ApiResponse.success([project.to_dict() for project in projects])
 
-    @project_ns.doc(description="创建新项目（接口名称）")
+    @project_ns.doc(description="创建项目")
     @project_ns.response(201, '创建成功')
     @project_ns.response(400, '请求参数错误')
     def post(self):
         """创建新项目（接口方法描述）"""
         data = request.get_json()
         project = ProjectService.add_project(data)
-        return ApiResponse.success(project.to_dict(), status_code=201)
+        return ApiResponse.success(project.to_dict(),"创建成功")
 
 @project_ns.route('/<project_id>')
 @project_ns.doc(params={'project_id': '项目ID'})
