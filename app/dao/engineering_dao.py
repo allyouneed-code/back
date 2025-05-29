@@ -1,5 +1,8 @@
 import uuid
 from datetime import datetime
+
+from pymysql import IntegrityError
+
 from app.extensions import db
 from app.models.engineering import Engineering
 
@@ -55,31 +58,42 @@ class EngineeringDao:
     @staticmethod
     def get_engineering_by_name(engineering_name):
         # 根据工程名称获取工程
-        return Engineering.query.filter_by(engineering_name=engineering_name,is_deleted=0).first()
+        return Engineering.query.filter_by(Engineering.engineering_name==engineering_name,Engineering.is_deleted==0).first()
+
+    @staticmethod
+    def get_engineering_by_id(engineering_id):
+        # 根据工程id获取工程
+        return Engineering.query.filter(Engineering.engineering_id==engineering_id,Engineering.is_deleted==0).first()
 
     @staticmethod
     def update_engineering(engineering_id, data):
-        # 更新工程
-        data1 = Engineering.query.filter_by(Engineering.engineering_id ==engineering_id).first()
+        # 查询工程
+        data1 = Engineering.query.filter(Engineering.engineering_id == engineering_id).first()
         if not data1:
             raise ValueError(f"未找到工程，engineering_id: {engineering_id}")
 
-            # 更新字段（仅当字段存在于 updated_data 中时才更新）
-        if 'engineering_name' in data:
-            data1.engineering_name = data['engineering_name']
-        if 'user_group_id' in data:
-            data1.user_group_id = data['user_group_id']
-        if 'create_time' in data:
-            data1.create_time = datetime.strptime(data['create_time'], '%Y-%m-%d %H:%M:%S')
-        if 'engineering_description' in data:
-            data1.engineering_description = data['engineering_description']
-
-
+        try:
+            # 更新字段（仅当字段存在于 data 中时才更新）
+            if 'engineering_name' in data:
+                data1.engineering_name = data['engineering_name']
+            if 'user_group_id' in data:
+                data1.user_group_id = data['user_group_id']
+            if 'create_time' in data:
+                try:
+                    data1.create_time = datetime.strptime(data['create_time'], '%Y-%m-%d %H:%M:%S')
+                except ValueError:
+                    raise ValueError("日期格式错误，应为 'YYYY-MM-DD HH:MM:SS'")
+            if 'engineering_description' in data:
+                data1.engineering_description = data['engineering_description']
 
             # 可选：更新操作用户、时间等审计字段（如果有）
-            # engineering.updated_by = updated_data.get('updated_by')
-            # engineering.update_time = datetime.now()
+            # data1.updated_by = data.get('updated_by')
+            # data1.update_time = datetime.now()
 
-        db.session.commit()
-        db.session.refresh(data1)  # 可选
-        return data1
+            # 提交更改
+            db.session.commit()
+            db.session.refresh(data1)  # 可选
+            return data1
+        except IntegrityError as e:
+            db.session.rollback()
+            raise ValueError("更新失败，可能违反了数据库约束") from e

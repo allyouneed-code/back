@@ -35,9 +35,23 @@ class EngineeringListResource(Resource):
         new_engineering = EngineeringServices.create_engineering(data)
         return ApiResponse.success(new_engineering,"成功创建工程")
 
-    def put(self):
-        """"更新工程"""
-        data = request.get_json()
-        # update_engineering = EngineeringServices.update_engineering(engineering_id)
-        # return ApiResponse.success(update_engineering, "成功创建工程")
+
+    @engineering_ns.route('/<engineering_id>')
+    @engineering_ns.doc(params={'engineering_id': '工程ID'})
+    class Engineering_by_id(Resource):
+        @engineering_ns.doc('get_engineering')
+        @engineering_ns.response(200, '成功')
+        @engineering_ns.response(404, '工程未找到')
+        def get(self, engineering_id):
+            """获取指定项目信息"""
+            engineering = EngineeringServices.get_engineering_by_id(engineering_id)
+            if engineering:
+                return ApiResponse.success(engineering.to_dict(), "工程已找到")
+            return ApiResponse.error({"msg": "工程未找到"})
+
+        def put(self,engineering_id):
+            """"更新工程"""
+            data = request.get_json()
+            update_engineering = EngineeringServices.update_engineering(engineering_id,data)
+            return ApiResponse.success(update_engineering, "成功修改工程")
 
