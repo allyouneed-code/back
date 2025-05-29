@@ -42,8 +42,6 @@ class ProjectResource(Resource):
     @project_ns.response(200, '更新成功')
     @project_ns.response(404, '项目未找到')
     @project_ns.response(400, '请求错误')
-    @project_ns.response(401, '未登录')
-    @project_ns.response(403, '未授权')
     def put(self, project_id):
         """更新项目信息"""
         data = request.get_json()

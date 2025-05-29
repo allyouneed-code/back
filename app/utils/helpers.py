@@ -128,7 +128,7 @@ class Helper:
 
     # 自定义ID生成器
     @classmethod
-    def generate_id(cls, prefix, length=6):
+    def generate_id(cls, prefix, length=2):
         """
         生成一个自定义 ID，格式如：ID_20240318_ABC123_0001
         :param prefix: ID 前缀  材料:MA 依据：YJ 规则：
