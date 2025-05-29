@@ -29,6 +29,5 @@ class Engineering(db.Model):
             'createTime': self.create_time,
             'engineeringDescription': self.engineering_description,
             'isDeleted': self.is_deleted,
-            'engineeringStatus': self.engineering_status,
-            'engineeringTemplate': self.engineering_template
+            'engineeringStatus': self.engineering_status
         }
