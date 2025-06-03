@@ -3,6 +3,7 @@ from app.services.document_services import DocumentService
 from app.utils.response import ApiResponse
 from app.extensions import api
 from flask_restx import Resource
+from app.middleware.auth import login_required, require_permission
 import os
 
 # 创建命名空间
@@ -12,6 +13,10 @@ document_ns = api.namespace('documents', description='文档相关操作')
 class DocumentListResource(Resource):
     @document_ns.doc('get_documents')
     @document_ns.response(200, '成功')
+    @document_ns.response(401, '未登录')
+    @document_ns.response(403, '无权限')
+    @login_required
+    @require_permission('document:list')
     def get(self):
         """获取文档列表"""
         project_id = request.args.get('project_id')
@@ -29,6 +34,10 @@ class DocumentListResource(Resource):
     @document_ns.doc('upload_document')
     @document_ns.response(201, '上传成功')
     @document_ns.response(400, '请求参数错误')
+    @document_ns.response(401, '未登录')
+    @document_ns.response(403, '无权限')
+    @login_required
+    @require_permission('document:upload')
     def post(self):
         """上传文档"""
         if 'file' not in request.files:
@@ -57,6 +66,10 @@ class DocumentResource(Resource):
     @document_ns.doc('get_document')
     @document_ns.response(200, '成功')
     @document_ns.response(404, '文档未找到')
+    @document_ns.response(401, '未登录')
+    @document_ns.response(403, '无权限')
+    @login_required
+    @require_permission('document:read')
     def get(self, doc_id):
         """获取指定文档信息"""
         document = DocumentService.get_document_by_id(doc_id)
@@ -67,6 +80,10 @@ class DocumentResource(Resource):
     @document_ns.doc('update_document')
     @document_ns.response(200, '更新成功')
     @document_ns.response(404, '文档未找到')
+    @document_ns.response(401, '未登录')
+    @document_ns.response(403, '无权限')
+    @login_required
+    @require_permission('document:update')
     def put(self, doc_id):
         """更新文档信息"""
         data = request.get_json()
@@ -78,6 +95,10 @@ class DocumentResource(Resource):
     @document_ns.doc('soft_delete_document')
     @document_ns.response(200, '删除成功')
     @document_ns.response(404, '文档未找到')
+    @document_ns.response(401, '未登录')
+    @document_ns.response(403, '无权限')
+    @login_required
+    @require_permission('document:delete')
     def delete(self, doc_id):
         """软删除文档"""
         if DocumentService.soft_delete_document(doc_id):
@@ -90,6 +111,10 @@ class DocumentDownloadResource(Resource):
     @document_ns.doc('download_document')
     @document_ns.response(200, '下载成功')
     @document_ns.response(404, '文档未找到')
+    @document_ns.response(401, '未登录')
+    @document_ns.response(403, '无权限')
+    @login_required
+    @require_permission('document:download')
     def get(self, doc_id):
         """下载文档"""
         try:
@@ -110,6 +135,10 @@ class DocumentHardDeleteResource(Resource):
     @document_ns.doc('hard_delete_document')
     @document_ns.response(200, '删除成功')
     @document_ns.response(404, '文档未找到')
+    @document_ns.response(401, '未登录')
+    @document_ns.response(403, '无权限')
+    @login_required
+    @require_permission('document:hard_delete')
     def delete(self, doc_id):
         """物理删除文档"""
         if DocumentService.hard_delete_document(doc_id):
@@ -122,6 +151,10 @@ class DocumentRestoreResource(Resource):
     @document_ns.doc('restore_document')
     @document_ns.response(200, '恢复成功')
     @document_ns.response(404, '文档未找到')
+    @document_ns.response(401, '未登录')
+    @document_ns.response(403, '无权限')
+    @login_required
+    @require_permission('document:restore')
     def post(self, doc_id):
         """恢复软删除的文档"""
         if DocumentService.restore_document(doc_id):
