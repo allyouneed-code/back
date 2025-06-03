@@ -9,7 +9,8 @@ class ProjectDAO:
     def get_all_projects():
         """获取所有项目"""
         try:
-            return Project.query.filter_by(is_deleted=0).all()
+            projects = Project.query.filter_by(is_deleted=0).all()
+            return projects
         except SQLAlchemyError as e:
             raise DatabaseError(f"获取项目列表失败: {str(e)}")
 

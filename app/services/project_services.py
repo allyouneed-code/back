@@ -20,7 +20,7 @@ class ProjectService:
     def add_project(project_data):
         """添加新项目"""
         # 验证必填字段
-        required_fields = ['project_name', 'start_time', 'end_time', 'user_id']
+        required_fields = ['project_name', 'start_time', 'end_time', 'user_id','project_template']
         missing_field = Validator.validate_required_fields(project_data, required_fields)
         if missing_field:
             raise ValidationError(f"缺少必填字段: {missing_field}")
@@ -41,6 +41,7 @@ class ProjectService:
         # 设置默认值
         project_data['project_status'] = project_data.get('project_status', 0)  # 默认为进行中
         project_data['is_deleted'] = project_data.get('is_deleted', 0)  # 默认为未删除
+
 
         # 设置project_Id和id
         project_data["id"] = helpers.Helper.generate_uuid()
