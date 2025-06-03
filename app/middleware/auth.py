@@ -36,7 +36,7 @@ def require_auth(f):
         return f(*args, **kwargs)
     return decorated
 
-def require_permission(permission_name):
+def require_permission(permission_id):
     """权限验证装饰器"""
     def decorator(f):
         @wraps(f)
@@ -51,9 +51,9 @@ def require_permission(permission_name):
                 role_ids = [ur.role_id for ur in user_roles]
                 
                 # 获取权限信息
-                permission = Permission.query.filter_by(permission_name=permission_name).first()
+                permission = Permission.query.filter_by(permission_id=permission_id).first()
                 if not permission:
-                    raise AuthorizationError(f"权限 {permission_name} 不存在")
+                    raise AuthorizationError(f"权限 {permission_id} 不存在")
                 
                 # 检查用户角色是否有该权限
                 has_permission = RolePermissionConnection.query.filter(
@@ -62,7 +62,7 @@ def require_permission(permission_name):
                 ).first()
                 
                 if not has_permission:
-                    raise AuthorizationError(f"没有 {permission_name} 权限")
+                    raise AuthorizationError(f"没有 {permission.permission_name} 权限")
                 
                 return f(*args, **kwargs)
             except Exception as e:
@@ -77,10 +77,10 @@ def login_required(f):
         try:
             verify_jwt_in_request()
             user_id = get_jwt_identity()
-            user = User.query.filter(User.user_id == user_id).first()
+            user = User.query.filter_by(user_id=user_id).first()
             
             if not user:
-                raise AuthenticationError('User not found')
+                raise AuthenticationError('用户不存在')
             
             g.user = user
             return f(*args, **kwargs)
