@@ -13,7 +13,7 @@ class Project(db.Model):
     end_time = db.Column(db.DateTime, nullable=False, comment='结束时间')  # 结束时间，非空
     project_status = db.Column(SmallInteger, nullable=False, comment='项目状态(0进行中，1已完成)')
     is_deleted = db.Column(SmallInteger, nullable=False, default=0,comment='0代表未删除；1代表删除')
-    project_level = db.Column(db.String(255), nullable=False, comment='项目级别(0三方，1内部，2鉴定)')
+    project_template = db.Column(SmallInteger, nullable=False, comment='项目级别(0三方，1内部，2鉴定)')
 
     def to_dict(self):
         return {
@@ -25,6 +25,6 @@ class Project(db.Model):
             'endTime': self.end_time.isoformat() if self.end_time else None,
             'userId': self.user_id,
             'projectStatus': self.project_status,
-            'projectLevel': self.project_level,
+            'projectTemplate': self.project_template,
             'isDeleted': self.is_deleted
         }

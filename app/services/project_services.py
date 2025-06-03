@@ -20,7 +20,7 @@ class ProjectService:
     def add_project(project_data):
         """添加新项目"""
         # 验证必填字段
-        required_fields = ['project_name', 'start_time', 'end_time', 'user_id','project_level']
+        required_fields = ['project_name', 'start_time', 'end_time', 'user_id','project_template']
         missing_field = Validator.validate_required_fields(project_data, required_fields)
         if missing_field:
             raise ValidationError(f"缺少必填字段: {missing_field}")
