@@ -1,15 +1,26 @@
 from app.extensions import db
 
 class Document(db.Model):
-    __tablename__ = 'documents'
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(255), nullable=False)
-    description = db.Column(db.Text, nullable=True)
-    file_path = db.Column(db.String(255), nullable=False)
-    file_size = db.Column(db.Integer, nullable=False)
-    file_type = db.Column(db.String(50), nullable=False)
-    category = db.Column(db.String(100), nullable=True)
-    tags = db.Column(db.String(255), nullable=True)
-    created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
-    updated_at = db.Column(db.DateTime, default=db.func.current_timestamp(), onupdate=db.func.current_timestamp())
-    is_deleted = db.Column(db.Boolean, default=False) 
+    __tablename__ = 'document_main'
+    id = db.Column(db.String(255), primary_key=True, comment='唯一id')
+    doc_id = db.Column(db.String(64), unique=True, nullable=False, comment='文档ID')
+    doc_name = db.Column(db.String(100), nullable=False, comment='文档名称')
+    project_id = db.Column(db.String(64), nullable=False, comment='所属项目')
+    engineering_id = db.Column(db.String(64), nullable=False, comment='所属工程')
+    create_time = db.Column(db.DateTime, nullable=False, server_default=db.func.current_timestamp(), comment='创建时间')
+    path = db.Column(db.String(255), nullable=False, comment='文档路径')
+    document_status = db.Column(db.SmallInteger, nullable=False, default=0, comment='0代表未解析，1代表已解析')
+    is_deleted = db.Column(db.SmallInteger, nullable=False, default=0, comment='0代表未删除，1代表已删除')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'docId': self.doc_id,
+            'docName': self.doc_name,
+            'projectId': self.project_id,
+            'engineeringId': self.engineering_id,
+            'createTime': self.create_time.isoformat() if self.create_time else None,
+            'path': self.path,
+            'documentStatus': self.document_status,
+            'isDeleted': self.is_deleted
+        } 

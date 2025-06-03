@@ -14,7 +14,8 @@ api = Api(
     title='API文档',
     version='1.0',
     description='测试分析与用例设计后端API文档',
-    doc='/docs'
+    doc='/docs',
+    prefix='/api/v1'
 )
 
 def init_extensions(app):
