@@ -50,9 +50,6 @@ def login_required(f):
             if not user:
                 raise AuthenticationError('User not found')
             
-            if not user.is_active:
-                raise AuthenticationError('User is inactive')
-            
             g.user = user
             return f(*args, **kwargs)
         except Exception as e:
