@@ -28,6 +28,7 @@ class EngineeringDao:
             test_level=engineering_data['test_level'],
             user_group_id=engineering_data['user_group_id'],
             create_time=datetime.strptime(engineering_data['create_time'], '%Y-%m-%d %H:%M:%S'),
+            end_time=datetime.strptime(engineering_data['end_time'], '%Y-%m-%d %H:%M:%S'),
             engineering_description=engineering_data['engineering_description'],
             engineering_status=engineering_data['engineering_status'],
             is_deleted=engineering_data.get('is_deleted', 0)  # 提供默认值
@@ -78,6 +79,11 @@ class EngineeringDao:
             if 'create_time' in data:
                 try:
                     data1.create_time = datetime.strptime(data['create_time'], '%Y-%m-%d %H:%M:%S')
+                except ValueError:
+                    raise ValueError("日期格式错误，应为 'YYYY-MM-DD HH:MM:SS'")
+            if 'end_time' in data:
+                try:
+                    data1.end_time = datetime.strptime(data['end_time'], '%Y-%m-%d %H:%M:%S')
                 except ValueError:
                     raise ValueError("日期格式错误，应为 'YYYY-MM-DD HH:MM:SS'")
             if 'engineering_description' in data:
