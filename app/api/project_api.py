@@ -3,6 +3,7 @@ from app.services.project_services import ProjectService
 from app.utils.response import ApiResponse
 from app.extensions import api
 from flask_restx import Resource
+from app.middleware.auth import login_required
 
 # 创建命名空间
 project_ns = api.namespace('projects', description='项目相关操作')
@@ -14,6 +15,7 @@ class ProjectListResource(Resource):
     def get(self):
         """获取项目列表"""
         projects = ProjectService.get_all_projects()
+        print([project.to_dict() for project in projects])
         return ApiResponse.success([project.to_dict() for project in projects])
 
     @project_ns.doc(description="创建项目")
@@ -42,8 +44,6 @@ class ProjectResource(Resource):
     @project_ns.response(200, '更新成功')
     @project_ns.response(404, '项目未找到')
     @project_ns.response(400, '请求错误')
-    @project_ns.response(401, '未登录')
-    @project_ns.response(403, '未授权')
     def put(self, project_id):
         """更新项目信息"""
         data = request.get_json()
