@@ -1,35 +1,47 @@
 from flask import jsonify, request, send_file
 from app.services.document_services import DocumentService
 from app.utils.response import ApiResponse
-from app.extensions import api
-from flask_restx import Resource
+from app.extensions import api, db
+from flask_restx import Resource, Namespace
 from app.middleware.auth import login_required, require_permission
 import os
+from app.models.document import Document
 
 # 创建命名空间
-document_ns = api.namespace('documents', description='文档相关操作')
+document_ns = Namespace('documents', description='文档管理接口')
 
 @document_ns.route('')
-class DocumentListResource(Resource):
-    @document_ns.doc('get_documents')
-    @document_ns.response(200, '成功')
-    @document_ns.response(401, '未登录')
-    @document_ns.response(403, '无权限')
-    @login_required
-    @require_permission('document:list')
+class DocumentList(Resource):
+    @require_permission('PERM_DOC_VIEW')
     def get(self):
         """获取文档列表"""
-        project_id = request.args.get('project_id')
-        engineering_id = request.args.get('engineering_id')
-        
-        if project_id:
-            documents = DocumentService.get_documents_by_project(project_id)
-        elif engineering_id:
-            documents = DocumentService.get_documents_by_engineering(engineering_id)
-        else:
-            documents = DocumentService.get_all_documents()
+        try:
+            # 获取查询参数
+            project_id = document_ns.parser().add_argument('project_id', type=str, location='args').parse_args().get('project_id')
+            engineering_id = document_ns.parser().add_argument('engineering_id', type=str, location='args').parse_args().get('engineering_id')
             
-        return ApiResponse.success([doc.to_dict() for doc in documents])
+            # 构建查询
+            query = Document.query.filter_by(is_deleted=0)
+            
+            if project_id:
+                query = query.filter_by(project_id=project_id)
+            if engineering_id:
+                query = query.filter_by(engineering_id=engineering_id)
+                
+            # 执行查询
+            documents = query.all()
+            
+            return {
+                'code': 200,
+                'message': 'Success',
+                'data': [doc.to_dict() for doc in documents]
+            }
+            
+        except Exception as e:
+            return {
+                'code': 500,
+                'message': f'获取文档列表失败: {str(e)}'
+            }, 500
 
     @document_ns.doc('upload_document')
     @document_ns.response(201, '上传成功')
