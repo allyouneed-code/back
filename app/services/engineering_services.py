@@ -24,7 +24,7 @@ class EngineeringServices:
 
            try:
                # 验证必填字段
-               required_fields = ['engineering_name', 'project_id','user_group_id','user_id', 'test_level', 'create_time']
+               required_fields = ['engineering_name', 'project_id','user_group_id','user_id', 'test_level', 'create_time','end_time']
                missing_field = [field for field in required_fields if field not in engineering_data]
                if missing_field:
                    raise ValidationError(f"缺少必填字段: {', '.join(missing_field)}")

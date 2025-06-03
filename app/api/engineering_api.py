@@ -1,6 +1,7 @@
 from flask_restx import Resource
 from flask import request
 from app.extensions import api
+from app.middleware.auth import login_required
 from app.services.engineering_services import EngineeringServices
 from app.utils.response import ApiResponse
 
@@ -17,6 +18,7 @@ class EngineeringListResource(Resource):
     @engineering_ns.response(404, '工程未找到')
     @engineering_ns.response(429, '请求过于频繁，请稍后再试')
     @engineering_ns.response(500, '服务器内部错误')
+    # @login_required #登录验证注解
     def get(self):
         """获取所有未删除的工程"""
         # 调用服务层获取数据
