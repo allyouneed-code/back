@@ -10,6 +10,7 @@ class Document(db.Model):
     create_time = db.Column(db.DateTime, nullable=False, server_default=db.func.current_timestamp(), comment='创建时间')
     path = db.Column(db.String(255), nullable=False, comment='文档路径')
     document_status = db.Column(db.SmallInteger, nullable=False, default=0, comment='0代表未解析，1代表已解析')
+    doc_type = db.Column(db.SmallInteger, nullable=False, default=1, comment='文档类型(1:需求，2:大纲，3:报告)')
     is_deleted = db.Column(db.SmallInteger, nullable=False, default=0, comment='0代表未删除，1代表已删除')
 
     def to_dict(self):
@@ -22,5 +23,6 @@ class Document(db.Model):
             'createTime': self.create_time.isoformat() if self.create_time else None,
             'path': self.path,
             'documentStatus': self.document_status,
+            'docType': self.doc_type,
             'isDeleted': self.is_deleted
         } 

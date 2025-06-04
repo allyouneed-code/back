@@ -19,20 +19,45 @@ class DocumentList(Resource):
     def get(self):
         """获取文档列表"""
         try:
-            # 获取查询参数
-            project_id = document_ns.parser().add_argument('project_id', type=str, location='args').parse_args().get('project_id')
-            engineering_id = document_ns.parser().add_argument('engineering_id', type=str, location='args').parse_args().get('engineering_id')
+            # 获取查询参数（支持URL参数和form-data）
+            project_id = request.args.get('project_id') or request.form.get('project_id')
+            engineering_id = request.args.get('engineering_id') or request.form.get('engineering_id')
+            doc_type = request.args.get('doc_type') or request.form.get('doc_type')
             
-            # 构建查询
-            query = Document.query.filter_by(is_deleted=0)
+            # 记录接收到的参数
+            logger.info(f"接收到的参数: project_id={project_id}, engineering_id={engineering_id}, doc_type={doc_type}")
+            logger.info(f"请求参数类型: doc_type={type(doc_type)}")
             
+            # 构建基础查询
+            query = Document.query.filter(Document.is_deleted == 0)
+
+            # 添加过滤条件
             if project_id:
-                query = query.filter_by(project_id=project_id)
+                logger.info(f"添加项目ID过滤: {project_id}")
+                query = query.filter(Document.project_id == project_id)
             if engineering_id:
-                query = query.filter_by(engineering_id=engineering_id)
+                logger.info(f"添加工程ID过滤: {engineering_id}")
+                query = query.filter(Document.engineering_id == engineering_id)
+            if doc_type:
+                try:
+                    doc_type_int = int(doc_type)
+                    logger.info(f"添加文档类型过滤: {doc_type_int}")
+                    query = query.filter(Document.doc_type == doc_type_int)
+                except ValueError:
+                    logger.error(f"文档类型参数转换失败: {doc_type}")
+                    return {
+                        'code': 400,
+                        'message': '文档类型参数格式错误'
+                    }, 400
                 
-            # 执行查询
+            # 执行查询并打印SQL语句
+            logger.info(f"SQL Query: {query}")
             documents = query.all()
+            
+            # 记录查询结果
+            logger.info(f"查询结果数量: {len(documents)}")
+            for doc in documents:
+                logger.info(f"文档信息: id={doc.id}, project_id={doc.project_id}, engineering_id={doc.engineering_id}, doc_type={doc.doc_type}")
             
             return {
                 'code': 200,
@@ -41,6 +66,7 @@ class DocumentList(Resource):
             }
             
         except Exception as e:
+            logger.error(f"查询失败: {str(e)}")
             return {
                 'code': 500,
                 'message': f'获取文档列表失败: {str(e)}'
@@ -58,38 +84,51 @@ class DocumentList(Resource):
         try:
             if 'file' not in request.files:
                 return ApiResponse.error("未找到文件", 400)
-                
+
             file = request.files['file']
             if file.filename == '':
                 return ApiResponse.error("未选择文件", 400)
-                
+
             # 验证文件类型
             allowed_extensions = {'pdf', 'doc', 'docx', 'txt'}
             file_ext = file.filename.rsplit('.', 1)[1].lower() if '.' in file.filename else ''
             if file_ext not in allowed_extensions:
                 return ApiResponse.error(f"不支持的文件类型: {file_ext}，仅支持 {', '.join(allowed_extensions)}", 400)
-            
+
             # 验证文件大小
             file.seek(0, os.SEEK_END)
             file_size = file.tell()
             file.seek(0)
             if file_size > 10 * 1024 * 1024:  # 10MB
                 return ApiResponse.error(f"文件大小超过限制: {file_size/1024/1024:.2f}MB，最大支持10MB", 400)
-            
+
             # 验证必填参数
             project_id = request.form.get('project_id')
             engineering_id = request.form.get('engineering_id')
+            doc_type = request.form.get('doc_type')
+            
             if not project_id or not engineering_id:
                 return ApiResponse.error("缺少必填参数: project_id 或 engineering_id", 400)
-            
+                
+            if not doc_type:
+                return ApiResponse.error("缺少必填参数: doc_type", 400)
+                
+            try:
+                doc_type = int(doc_type)
+                if doc_type not in [1, 2, 3]:
+                    return ApiResponse.error("文档类型参数错误，只能是1(需求)、2(大纲)或3(报告)", 400)
+            except ValueError:
+                return ApiResponse.error("文档类型参数格式错误", 400)
+
             document_data = {
                 'project_id': project_id,
-                'engineering_id': engineering_id
+                'engineering_id': engineering_id,
+                'doc_type': doc_type
             }
-            
+
             document = DocumentService.upload_document(document_data, file)
             return ApiResponse.success(document.to_dict())
-            
+
         except ValueError as e:
             return ApiResponse.error(str(e), 400)
         except Exception as e:
@@ -202,7 +241,6 @@ class DocumentHardDeleteResource(Resource):
     def post(self):
         """物理删除文档"""
         try:
-            # 从form-data获取文档ID
             doc_id = request.form.get('doc_id')
             if not doc_id:
                 return ApiResponse.error("缺少必要参数: doc_id", 400)

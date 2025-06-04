@@ -27,6 +27,21 @@ class DocumentService:
         return DocumentDAO.get_documents_by_engineering(engineering_id)
 
     @staticmethod
+    def get_documents_by_type(doc_type):
+        """根据文档类型获取文档列表"""
+        return DocumentDAO.get_documents_by_type(doc_type)
+
+    @staticmethod
+    def get_documents_by_project_and_type(project_id, doc_type):
+        """根据项目和文档类型获取文档列表"""
+        return DocumentDAO.get_documents_by_project_and_type(project_id, doc_type)
+
+    @staticmethod
+    def get_documents_by_engineering_and_type(engineering_id, doc_type):
+        """根据工程和文档类型获取文档列表"""
+        return DocumentDAO.get_documents_by_engineering_and_type(engineering_id, doc_type)
+
+    @staticmethod
     def upload_document(document_data, file):
         """上传文档"""
         try:
@@ -48,6 +63,13 @@ class DocumentService:
                 raise ValueError("缺少必填参数: project_id")
             if not document_data.get('engineering_id'):
                 raise ValueError("缺少必填参数: engineering_id")
+            if not document_data.get('doc_type'):
+                raise ValueError("缺少必填参数: doc_type")
+                
+            # 验证文档类型
+            doc_type = int(document_data['doc_type'])
+            if doc_type not in [1, 2, 3]:
+                raise ValueError("文档类型参数错误，只能是1(需求)、2(大纲)或3(报告)")
 
             # 创建上传目录
             base_dir = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
@@ -55,14 +77,14 @@ class DocumentService:
             if not os.path.exists(upload_dir):
                 os.makedirs(upload_dir, exist_ok=True)
 
-            logger.info(f"开始上传文档: {file.filename}, 项目ID: {document_data['project_id']}, 工程ID: {document_data['engineering_id']}")
-            
+            logger.info(f"开始上传文档: {file.filename}, 项目ID: {document_data['project_id']}, 工程ID: {document_data['engineering_id']}, 文档类型: {document_data['doc_type']}")
+
             # 调用DAO层保存文档
             document = DocumentDAO.add_document(document_data, file)
-            
+
             logger.info(f"文档上传成功: {document.doc_id}")
             return document
-            
+
         except ValueError as e:
             logger.error(f"文档上传参数验证失败: {str(e)}")
             raise
@@ -132,7 +154,7 @@ class DocumentService:
     def hard_delete_document(doc_id):
         """物理删除文档"""
         try:
-            return DocumentDAO.hard_delete_document(doc_id)
+            return DocumentDAO.hard_delete_document(doc_id) 
         except Exception as e:
             logger.error(f"物理删除文档失败: {str(e)}")
             raise 

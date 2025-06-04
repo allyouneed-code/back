@@ -1,5 +1,5 @@
 from functools import wraps
-from flask import g, request
+from flask import g, request, current_app
 from ..exceptions.custom_exceptions import AuthenticationError, AuthorizationError
 from ..models.user import User
 from ..utils.helpers import Helper
@@ -8,6 +8,7 @@ from app.models.permission import Permission
 from app.models.role_permission_connection import RolePermissionConnection
 from app.models.user_role_connection import UserRoleConnection
 from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
+import os
 
 def require_auth(f):
     """认证装饰器"""
@@ -20,16 +21,25 @@ def require_auth(f):
         try:
             # 解析token
             token = auth_header.split(' ')[1]
-            # TODO: 实现token验证逻辑
-            # payload = verify_token(token)
-            # g.user = payload
-
-            # 临时模拟用户信息
-            g.user = {
-                'id': 1,
-                'username': 'test_user',
-                'role': 'user'
-            }
+            
+            # 在开发环境中检查是否为测试token
+            if current_app.config['ENV'] == 'development' and token == current_app.config['TEST_TOKEN']:
+                g.user = {
+                    'id': 1,
+                    'user_id': 'test_user_id',
+                    'username': 'test_user',
+                    'role': 'admin'
+                }
+                return f(*args, **kwargs)
+            
+            # 正常token验证逻辑
+            verify_jwt_in_request()
+            user_id = get_jwt_identity()
+            user = User.query.get(user_id)
+            if not user:
+                raise AuthenticationError('用户不存在')
+            g.user = user
+            
         except Exception as e:
             raise AuthenticationError(f'Invalid token: {str(e)}')
 
@@ -42,7 +52,19 @@ def require_permission(permission_id):
         @wraps(f)
         def decorated_function(*args, **kwargs):
             try:
-                # 验证JWT token
+                auth_header = request.headers.get('Authorization')
+                if not auth_header:
+                    raise AuthorizationError('Missing authorization header')
+
+                # 解析token
+                token = auth_header.split(' ')[1]
+                
+                # 检查是否为测试token
+                if token == current_app.config['TEST_TOKEN']:
+                    # 测试token默认拥有所有权限
+                    return f(*args, **kwargs)
+                
+                # 正常token验证逻辑
                 verify_jwt_in_request()
                 user_id = get_jwt_identity()
                 
@@ -75,6 +97,24 @@ def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         try:
+            auth_header = request.headers.get('Authorization')
+            if not auth_header:
+                raise AuthenticationError('Missing authorization header')
+
+            # 解析token
+            token = auth_header.split(' ')[1]
+            
+            # 检查是否为测试token
+            if token == current_app.config['TEST_TOKEN']:
+                g.user = {
+                    'id': 1,
+                    'user_id': 'test_user_id',
+                    'username': 'test_user',
+                    'role': 'admin'
+                }
+                return f(*args, **kwargs)
+            
+            # 正常token验证逻辑
             verify_jwt_in_request()
             user_id = get_jwt_identity()
             user = User.query.filter_by(user_id=user_id).first()

@@ -46,37 +46,70 @@ class DocumentDAO:
             raise
 
     @staticmethod
+    def get_documents_by_type(doc_type):
+        """根据文档类型获取文档列表"""
+        try:
+            return Document.query.filter_by(doc_type=doc_type, is_deleted=0).all()
+        except SQLAlchemyError as e:
+            logger.error(f"获取文档类型列表失败: {str(e)}")
+            raise
+
+    @staticmethod
+    def get_documents_by_project_and_type(project_id, doc_type):
+        """根据项目和文档类型获取文档列表"""
+        try:
+            return Document.query.filter_by(project_id=project_id, doc_type=doc_type, is_deleted=0).all()
+        except SQLAlchemyError as e:
+            logger.error(f"获取项目文档类型列表失败: {str(e)}")
+            raise
+
+    @staticmethod
+    def get_documents_by_engineering_and_type(engineering_id, doc_type):
+        """根据工程和文档类型获取文档列表"""
+        try:
+            return Document.query.filter_by(engineering_id=engineering_id, doc_type=doc_type, is_deleted=0).all()
+        except SQLAlchemyError as e:
+            logger.error(f"获取工程文档类型列表失败: {str(e)}")
+            raise
+
+    @staticmethod
     def add_document(document_data, file):
         """添加新文档"""
         try:
-            # 生成安全的文件名
-            filename = secure_filename(file.filename)
+            # 获取原始文件名和扩展名
+            original_filename = file.filename
+            file_ext = original_filename.rsplit('.', 1)[1].lower() if '.' in original_filename else ''
+            
+            # 生成唯一的文件名（保留原始文件名，但添加UUID前缀）
+            unique_filename = f"{str(uuid.uuid4())}_{original_filename}"
+            
             # 生成唯一的文档ID
             doc_id = str(uuid.uuid4())
             
             # 构建文件保存路径（使用绝对路径）
             base_dir = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
             upload_dir = os.path.join(base_dir, 'uploads', document_data['project_id'])
-            save_path = os.path.join(upload_dir, filename)
+            save_path = os.path.join(upload_dir, unique_filename)
             
             # 确保目录存在
             os.makedirs(upload_dir, exist_ok=True)
             
             # 保存文件
             file.save(save_path)
-            
+
             logger.info(f"文件已保存到: {save_path}")
 
             # 创建文档记录（保存相对路径）
-            relative_path = os.path.join('uploads', document_data['project_id'], filename).replace('\\', '/')
+            relative_path = os.path.join('uploads', document_data['project_id'], unique_filename).replace('\\', '/')
             new_document = Document(
                 id=str(uuid.uuid4()),
                 doc_id=doc_id,
-                doc_name=filename,
+                doc_name=original_filename,  # 保存原始文件名
                 project_id=document_data['project_id'],
                 engineering_id=document_data['engineering_id'],
                 path=relative_path,
-                document_status=0
+                document_status=0,
+                doc_type=document_data['doc_type']
             )
             
             db.session.add(new_document)
@@ -157,7 +190,7 @@ class DocumentDAO:
                 db.session.delete(document)
                 db.session.commit()
                 return True
-            return False
+            return False 
         except SQLAlchemyError as e:
             db.session.rollback()
             logger.error(f"删除文档记录失败: {str(e)}")
