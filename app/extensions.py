@@ -11,11 +11,10 @@ migrate = Migrate()
 jwt = JWTManager()
 cors = CORS()
 api = Api(
-    title='API文档',
+    title='API文档1',
     version='1.0',
     description='测试分析与用例设计后端API文档',
     doc='/docs',
-    prefix='/api/v1'
 )
 
 def init_extensions(app):

@@ -48,7 +48,7 @@ class Engineering_by_id(Resource):
         """获取指定工程信息"""
         engineering = EngineeringServices.get_engineering_by_id(engineering_id)
         if engineering:
-            return ApiResponse.success(engineering.to_dict(), "工程已找到")
+            return ApiResponse.success(engineering,"工程已找到")
         return ApiResponse.error("工程未找到", 404)
 
     def put(self,engineering_id):
@@ -62,4 +62,15 @@ class Engineering_by_id(Resource):
         if EngineeringServices.delete_engineering(engineering_id):
             return ApiResponse.success({"msg": "逻辑删除工程成功"})
         return ApiResponse.error({"msg": "删除失败"})
+
+@engineering_ns.route('/all')
+class Engineering_by_project(Resource):
+    @engineering_ns.doc('get_engineering_by_project')
+    @engineering_ns.response(200, '成功')
+    @engineering_ns.response(404, '未找到项目下对应工程')
+    def get(self):
+        data = EngineeringServices.fetch_project_engineerings()
+        if data:
+            return ApiResponse.success(data, "成功")
+        return ApiResponse.error("获取数据错误")
 
