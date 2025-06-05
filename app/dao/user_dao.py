@@ -14,7 +14,7 @@ class UserDao:
     @staticmethod
     def get_user_by_id(user_id):
         """根据ID获取用户"""
-        return User.query.filter_by(User.user_id==user_id).first()
+        return User.query.filter(User.user_id==user_id).first()
 
     @staticmethod
     def get_user_by_login_name(login_name):
@@ -24,7 +24,7 @@ class UserDao:
     @staticmethod
     def update_user(user_id, user_data):
         """更新用户信息"""
-        user = User.query.filter_by(User.user_id==user_id).first()
+        user = User.query.filter(User.user_id==user_id).first()
         if not user:
             return None
 
@@ -40,7 +40,7 @@ class UserDao:
     @staticmethod
     def delete_user(user_id):
         """删除用户"""
-        user =User.query.filter_by(User.user_id==user_id).first()
+        user =User.query.filter(User.user_id==user_id).first()
         if not user:
             return False
         
@@ -51,7 +51,7 @@ class UserDao:
     @staticmethod
     def update_last_login(user_id):
         """更新最后登录时间"""
-        user = User.query.filter_by(User.user_id==user_id).first()
+        user = User.query.filter(User.user_id==user_id).first()
         if user:
             user.last_login = datetime.now(timezone.utc)
             db.session.commit()
