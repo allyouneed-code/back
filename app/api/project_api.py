@@ -1,4 +1,6 @@
 from flask import jsonify, request
+
+from app.exceptions import DatabaseError
 from app.services.project_services import ProjectService
 from app.utils.response import ApiResponse
 from app.extensions import api
@@ -63,3 +65,4 @@ class ProjectResource(Resource):
             print(ApiResponse.success)
             return ApiResponse.success({"msg": message})
         return ApiResponse.error({"msg": message})
+

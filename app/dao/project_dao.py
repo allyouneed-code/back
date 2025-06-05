@@ -3,6 +3,7 @@ from app.extensions import db
 from app.models.project import Project
 from app.exceptions import DatabaseError
 from sqlalchemy.exc import SQLAlchemyError
+from app.models.engineering import Engineering
 
 class ProjectDAO:
     @staticmethod
@@ -83,7 +84,6 @@ class ProjectDAO:
     def has_engineering(project_id):
         """检查项目是否有关联工程"""
         try:
-            from app.models.engineering import Engineering
             engineering = Engineering.query.filter_by(
                 project_id=project_id,
                 is_deleted=0
