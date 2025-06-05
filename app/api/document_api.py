@@ -7,6 +7,8 @@ from app.middleware.auth import login_required, require_permission
 import os
 from app.models.document import Document
 import logging
+import io
+import urllib.parse
 
 # 创建命名空间
 document_ns = Namespace('documents', description='文档管理接口')
@@ -23,13 +25,14 @@ class DocumentList(Resource):
             project_id = request.args.get('project_id') or request.form.get('project_id')
             engineering_id = request.args.get('engineering_id') or request.form.get('engineering_id')
             doc_type = request.args.get('doc_type') or request.form.get('doc_type')
+            is_deleted = request.args.get('is_deleted') or request.form.get('is_deleted')
             
             # 记录接收到的参数
-            logger.info(f"接收到的参数: project_id={project_id}, engineering_id={engineering_id}, doc_type={doc_type}")
-            logger.info(f"请求参数类型: doc_type={type(doc_type)}")
+            logger.info(f"接收到的参数: project_id={project_id}, engineering_id={engineering_id}, doc_type={doc_type}, is_deleted={is_deleted}")
+            logger.info(f"请求参数类型: doc_type={type(doc_type)}, is_deleted={type(is_deleted)}")
             
             # 构建基础查询
-            query = Document.query.filter(Document.is_deleted == 0)
+            query = Document.query
 
             # 添加过滤条件
             if project_id:
@@ -49,6 +52,20 @@ class DocumentList(Resource):
                         'code': 400,
                         'message': '文档类型参数格式错误'
                     }, 400
+            if is_deleted is not None:
+                try:
+                    is_deleted_int = int(is_deleted)
+                    logger.info(f"添加软删除状态过滤: {is_deleted_int}")
+                    query = query.filter(Document.is_deleted == is_deleted_int)
+                except ValueError:
+                    logger.error(f"软删除状态参数转换失败: {is_deleted}")
+                    return {
+                        'code': 400,
+                        'message': '软删除状态参数格式错误'
+                    }, 400
+            else:
+                # 默认只查询未删除的文档
+                query = query.filter(Document.is_deleted == 0)
                 
             # 执行查询并打印SQL语句
             logger.info(f"SQL Query: {query}")
@@ -57,7 +74,7 @@ class DocumentList(Resource):
             # 记录查询结果
             logger.info(f"查询结果数量: {len(documents)}")
             for doc in documents:
-                logger.info(f"文档信息: id={doc.id}, project_id={doc.project_id}, engineering_id={doc.engineering_id}, doc_type={doc.doc_type}")
+                logger.info(f"文档信息: id={doc.id}, project_id={doc.project_id}, engineering_id={doc.engineering_id}, doc_type={doc.doc_type}, is_deleted={doc.is_deleted}")
             
             return {
                 'code': 200,
@@ -103,12 +120,11 @@ class DocumentList(Resource):
                 return ApiResponse.error(f"文件大小超过限制: {file_size/1024/1024:.2f}MB，最大支持10MB", 400)
 
             # 验证必填参数
-            project_id = request.form.get('project_id')
             engineering_id = request.form.get('engineering_id')
             doc_type = request.form.get('doc_type')
             
-            if not project_id or not engineering_id:
-                return ApiResponse.error("缺少必填参数: project_id 或 engineering_id", 400)
+            if not engineering_id:
+                return ApiResponse.error("缺少必填参数: engineering_id", 400)
                 
             if not doc_type:
                 return ApiResponse.error("缺少必填参数: doc_type", 400)
@@ -121,7 +137,6 @@ class DocumentList(Resource):
                 return ApiResponse.error("文档类型参数格式错误", 400)
 
             document_data = {
-                'project_id': project_id,
                 'engineering_id': engineering_id,
                 'doc_type': doc_type
             }
@@ -203,31 +218,44 @@ class DocumentDownloadResource(Resource):
     def post(self):
         """下载文档"""
         try:
-            # 从form-data获取文档ID
             doc_id = request.form.get('doc_id')
             if not doc_id:
-                return ApiResponse.error("缺少必要参数: doc_id", 400)
+                return ApiResponse.error("文档ID不能为空", 400)
             
             logger.info(f"开始下载文档: {doc_id}")
-            file_path, file_name = DocumentService.download_document(doc_id)
             
-            if not os.path.exists(file_path):
-                logger.error(f"文档文件不存在: {file_path}")
-                return ApiResponse.error("文档文件不存在", 404)
-                
+            # 获取文档信息
+            file_path, original_filename, mime_type = DocumentService.download_document(doc_id)
+            
             logger.info(f"文档下载成功: {file_path}")
-            return send_file(
-                file_path,
+            
+            # 对文件名进行URL编码
+            encoded_filename = urllib.parse.quote(original_filename)
+            
+            # 使用二进制模式打开文件
+            with open(file_path, 'rb') as f:
+                file_data = f.read()
+            
+            # 创建响应
+            response = send_file(
+                io.BytesIO(file_data),
+                mimetype=mime_type,
                 as_attachment=True,
-                download_name=file_name,
-                mimetype='application/octet-stream'
+                download_name=original_filename
             )
+            
+            # 设置响应头
+            response.headers['Content-Disposition'] = f"attachment; filename*=UTF-8''{encoded_filename}"
+            response.headers['Content-Type'] = mime_type
+            
+            return response
+            
         except FileNotFoundError as e:
             logger.error(f"文档不存在: {str(e)}")
             return ApiResponse.error(str(e), 404)
         except Exception as e:
             logger.error(f"文档下载失败: {str(e)}")
-            return ApiResponse.error(f"下载失败: {str(e)}", 500)
+            return ApiResponse.error(f"文档下载失败: {str(e)}", 500)
 
 @document_ns.route('/hard-delete')
 class DocumentHardDeleteResource(Resource):

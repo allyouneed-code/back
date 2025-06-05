@@ -1,10 +1,10 @@
-from app.extensions import db
 from app.models.document import Document
-import os
-from werkzeug.utils import secure_filename
-import uuid
-import logging
+from app.extensions import db
 from sqlalchemy.exc import SQLAlchemyError
+import logging
+import uuid
+import os
+from datetime import datetime
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +55,15 @@ class DocumentDAO:
             raise
 
     @staticmethod
+    def get_documents_by_deleted_status(is_deleted):
+        """根据软删除状态获取文档列表"""
+        try:
+            return Document.query.filter_by(is_deleted=is_deleted).all()
+        except SQLAlchemyError as e:
+            logger.error(f"获取软删除状态文档列表失败: {str(e)}")
+            raise
+
+    @staticmethod
     def get_documents_by_project_and_type(project_id, doc_type):
         """根据项目和文档类型获取文档列表"""
         try:
@@ -74,56 +83,80 @@ class DocumentDAO:
 
     @staticmethod
     def add_document(document_data, file):
-        """添加新文档"""
+        """添加文档"""
         try:
+            logger.info(f"开始添加文档到数据库，数据: {document_data}")
+            
+            # 生成文档ID
+            doc_id = str(uuid.uuid4())
+            logger.info(f"生成文档ID: {doc_id}")
+            
+            # 确保上传目录存在
+            base_dir = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+            project_dir = os.path.join(base_dir, 'uploads', document_data['project_id'])
+            logger.info(f"项目目录: {project_dir}")
+            if not os.path.exists(project_dir):
+                os.makedirs(project_dir, exist_ok=True)
+                logger.info(f"创建项目目录: {project_dir}")
+
             # 获取原始文件名和扩展名
             original_filename = file.filename
             file_ext = original_filename.rsplit('.', 1)[1].lower() if '.' in original_filename else ''
+            logger.info(f"原始文件名: {original_filename}, 扩展名: {file_ext}")
+
+            # 生成时间戳文件夹名
+            timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
+            timestamp_dir = os.path.join(project_dir, timestamp)
+            logger.info(f"创建时间戳目录: {timestamp_dir}")
+            os.makedirs(timestamp_dir, exist_ok=True)
+
+            # 保存文件到时间戳目录
+            file_path = os.path.join(timestamp_dir, original_filename)
+            logger.info(f"保存文件到: {file_path}")
             
-            # 生成唯一的文件名（保留原始文件名，但添加UUID前缀）
-            unique_filename = f"{str(uuid.uuid4())}_{original_filename}"
-            
-            # 生成唯一的文档ID
-            doc_id = str(uuid.uuid4())
-            
-            # 构建文件保存路径（使用绝对路径）
-            base_dir = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-            upload_dir = os.path.join(base_dir, 'uploads', document_data['project_id'])
-            save_path = os.path.join(upload_dir, unique_filename)
-            
-            # 确保目录存在
-            os.makedirs(upload_dir, exist_ok=True)
+            # 确保文件指针在开始位置
+            file.seek(0)
             
             # 保存文件
-            file.save(save_path)
+            file.save(file_path)
+            
+            # 验证文件是否成功保存
+            if not os.path.exists(file_path):
+                logger.error(f"文件保存失败: {file_path}")
+                raise IOError("文件保存失败")
+            
+            # 验证文件大小
+            original_size = file.tell()
+            saved_size = os.path.getsize(file_path)
+            logger.info(f"原始文件大小: {original_size/1024/1024:.2f}MB")
+            logger.info(f"保存后文件大小: {saved_size/1024/1024:.2f}MB")
+            
+            if original_size != saved_size:
+                logger.error(f"文件大小不匹配: 原始={original_size}, 保存后={saved_size}")
+                raise IOError("文件保存后大小与原始大小不匹配")
 
-            logger.info(f"文件已保存到: {save_path}")
-
-            # 创建文档记录（保存相对路径）
-            relative_path = os.path.join('uploads', document_data['project_id'], unique_filename).replace('\\', '/')
-            new_document = Document(
-                id=str(uuid.uuid4()),
+            # 创建文档记录
+            document = Document(
+                id=str(uuid.uuid4()),  # 生成唯一ID
                 doc_id=doc_id,
-                doc_name=original_filename,  # 保存原始文件名
                 project_id=document_data['project_id'],
                 engineering_id=document_data['engineering_id'],
-                path=relative_path,
-                document_status=0,
-                doc_type=document_data['doc_type']
+                doc_type=document_data['doc_type'],
+                doc_name=original_filename,  # 使用原始文件名
+                path=os.path.join('uploads', document_data['project_id'], timestamp, original_filename).replace('\\', '/'),  # 统一使用正斜杠
+                create_time=datetime.now(),
+                is_deleted=0
             )
-            
-            db.session.add(new_document)
+            logger.info(f"创建文档记录: {document.to_dict()}")
+
+            db.session.add(document)
             db.session.commit()
-            
-            logger.info(f"文档记录已创建: {doc_id}")
-            return new_document
-            
-        except SQLAlchemyError as e:
-            db.session.rollback()
-            logger.error(f"创建文档记录失败: {str(e)}")
-            raise
+            logger.info(f"文档记录保存成功: {doc_id}")
+
+            return document
         except Exception as e:
-            logger.error(f"保存文档文件失败: {str(e)}")
+            db.session.rollback()
+            logger.error(f"添加文档失败: {str(e)}")
             raise
 
     @staticmethod
