@@ -94,3 +94,50 @@ class EngineeringServices:
     def delete_engineering(engineering_id):
     # 软删除工程
         return EngineeringDao.delete_engineering(engineering_id)
+
+    @staticmethod
+    # def fetch_project_engineerings():
+    #     try:
+    #         rows = EngineeringDao.get_all_active_project_engineerings()
+    #         return [
+    #             {
+    #                 "project_id": r.project_id,
+    #                 "project_name": r.project_name,
+    #                 "project_description": r.project_description,
+    #                 "start_time": r.start_time,
+    #                 "project_end_time": r.project_end_time,
+    #                 "project_status": r.project_status,
+    #                 "project_template": r.project_template,
+    #                 "engineering_id": r.engineering_id,
+    #                 "engineering_name": r.engineering_name,
+    #                 "test_level": r.test_level,
+    #                 "user_id": r.user_id,
+    #                 "user_group_id": r.user_group_id,
+    #                 "create_time": r.create_time,
+    #                 "engineering_end_time": r.engineering_end_time,
+    #                 "engineering_description": r.engineering_description,
+    #                 "engineering_status": r.engineering_status,
+    #             }
+    #             for r in rows
+    #         ]
+    #     except ValueError as e:
+    #         # 这里你可以打日志或抛出到更上层
+    #         print(str(e))
+    #         return []
+    def fetch_project_engineerings():
+            """
+            获取所有活跃的项目和工程信息，并以树形结构返回
+            :return: 树形结构的项目和工程数据
+            """
+            try:
+                # 调用 DAO 层的方法获取数据
+                data = EngineeringDao.get_all_active_project_engineerings()
+
+                # 在这里可以添加额外的逻辑处理
+                # 例如：过滤、排序、添加额外的字段等
+
+                # 返回处理后的数据
+                return data
+            except Exception as e:
+                # 处理异常，可以记录日志或抛出自定义异常
+                raise ValueError(f"获取项目和工程数据失败: {str(e)}")
