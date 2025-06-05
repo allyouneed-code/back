@@ -34,7 +34,18 @@ class ProjectDAO:
     def add_project(project_data):
         """添加新项目"""
         try:
-            new_project = Project(**project_data)
+            new_project = Project(
+                id=project_data["id"],
+                user_id=project_data['userId'],
+                project_id = project_data["projectId"],
+                project_name = project_data["projectName"],
+                project_description = project_data["projectDescription"],
+                start_time = project_data["startTime"],
+                end_time = project_data["endTime"],
+                project_status = project_data["projectStatus"],
+                is_deleted = project_data["isDeleted"],
+                project_template = project_data["projectTemplate"],
+            )
             db.session.add(new_project)
             db.session.commit()
             return new_project
@@ -48,14 +59,38 @@ class ProjectDAO:
         try:
             project = Project.query.filter_by(project_id=project_id, is_deleted=0).first()
             if project:
-                for key, value in update_data.items():
-                    setattr(project, key, value)
+                # 将驼峰式字段名转换为蛇形命名
+                converted_data = {
+                    'user_id': update_data.get('userId'),
+                    'project_name': update_data.get('projectName'),
+                    'project_description': update_data.get('projectDescription'),
+                    'start_time': update_data.get('startTime'),
+                    'end_time': update_data.get('endTime'),
+                    'project_template': update_data.get('projectTemplate'),
+                }
+                # 更新项目信息
+                for key, value in converted_data.items():
+                    if value is not None:  # 只更新非空值
+                        setattr(project, key, value)
                 db.session.commit()
                 return project
             return None
         except SQLAlchemyError as e:
             db.session.rollback()
             raise DatabaseError(f"更新项目失败: {str(e)}")
+
+    @staticmethod
+    def has_engineering(project_id):
+        """检查项目是否有关联工程"""
+        try:
+            from app.models.engineering import Engineering
+            engineering = Engineering.query.filter_by(
+                project_id=project_id,
+                is_deleted=0
+            ).first()
+            return engineering is not None
+        except SQLAlchemyError as e:
+            raise DatabaseError(f"检查项目工程关系失败: {str(e)}")
 
     @staticmethod
     def delete_project(project_id):

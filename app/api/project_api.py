@@ -46,6 +46,7 @@ class ProjectResource(Resource):
     def put(self, project_id):
         """更新项目信息"""
         data = request.get_json()
+        print("前端返回的项目数据",data)
         project = ProjectService.update_project(project_id, data)
         if project:
             return ApiResponse.success(project.to_dict())
@@ -54,8 +55,11 @@ class ProjectResource(Resource):
     @project_ns.doc('delete_project')
     @project_ns.response(200, '删除成功')
     @project_ns.response(404, '项目未找到')
+    @project_ns.response(400, '项目存在关联工程')
     def delete(self, project_id):
         """删除项目"""
-        if ProjectService.delete_project(project_id):
-            return ApiResponse.success({"msg": "Project deleted successfully"})
-        return ApiResponse.error({"msg": "Project not found"})
+        success, message = ProjectService.delete_project(project_id)
+        if success:
+            print(ApiResponse.success)
+            return ApiResponse.success({"msg": message})
+        return ApiResponse.error({"msg": message})
