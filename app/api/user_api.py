@@ -44,7 +44,7 @@ class UserListResource(Resource):
         user = UserServices.create_user(data)
         return ApiResponse.success(user.to_dict())
 
-@user_ns.route('/<int:user_id>')
+@user_ns.route('/<user_id>')
 @user_ns.doc(params={'user_id': '用户ID'})
 class UserResource(Resource):
     @user_ns.doc('get_user')
