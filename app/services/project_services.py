@@ -74,8 +74,3 @@ class ProjectService:
         if ProjectDAO.delete_project(project_id):
             return True, "删除成功"
         return False, "删除失败"
-
-    @staticmethod
-    def get_engineerings_by_project_id(project_id):
-        """根据项目ID获取项目下的所有工程"""
-        return ProjectDAO.get_engineerings_by_project_id(project_id)
