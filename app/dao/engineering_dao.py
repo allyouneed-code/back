@@ -2,6 +2,8 @@ import uuid
 from datetime import datetime
 from app.extensions import db
 from app.models.engineering import Engineering
+from app.models.project import Project
+
 
 class EngineeringDao:
     @staticmethod
@@ -118,4 +120,78 @@ class EngineeringDao:
             db.session.rollback()
             raise ValueError(f"删除工程失败: {str(e)}")
 
+    @staticmethod
+    def get_all_active_project_engineerings():
+        """
+        查询项目中的工程信息，并以树形结构返回
+        :return: 树形结构的项目和工程数据
+        """
+        try:
+            # 定义查询字段
+            query_fields = [
+                Project.project_id,
+                Project.project_name,
+                Project.project_description,
+                Project.start_time,
+                Project.end_time.label("project_end_time"),
+                Project.project_status.label("project_status"),
+                Project.project_template,
+                Engineering.engineering_id,
+                Engineering.engineering_name,
+                Engineering.test_level,
+                Engineering.user_id,
+                Engineering.user_group_id,
+                Engineering.create_time,
+                Engineering.end_time.label("engineering_end_time"),
+                Engineering.engineering_description,
+                Engineering.engineering_status,
+            ]
 
+            # 定义过滤条件
+            filter_conditions = [
+                Project.is_deleted == 0,
+                Engineering.is_deleted == 0
+            ]
+
+            # 执行查询
+            results = db.session.query(*query_fields).join(
+                Engineering, Project.project_id == Engineering.project_id
+            ).filter(*filter_conditions).all()
+
+            # 将查询结果转换为字典列表
+            results = [row._asdict() for row in results]
+
+            # 构建树形结构
+            project_dict = {}
+            for row in results:
+                project_id = row['project_id']
+                if project_id not in project_dict:
+                    project_dict[project_id] = {
+                        "project_id": row['project_id'],
+                        "project_name": row['project_name'],
+                        "project_description": row['project_description'],
+                        "start_time": row['start_time'],
+                        "project_end_time": row['project_end_time'],
+                        "project_status": row['project_status'],
+                        "project_template": row['project_template'],
+                        "children": []
+                    }
+                project_dict[project_id]["children"].append({
+                    "engineering_id": row['engineering_id'],
+                    "engineering_name": row['engineering_name'],
+                    "test_level": row['test_level'],
+                    "user_id": row['user_id'],
+                    "user_group_id": row['user_group_id'],
+                    "create_time": row['create_time'],
+                    "engineering_end_time": row['engineering_end_time'],
+                    "engineering_description": row['engineering_description'],
+                    "engineering_status": row['engineering_status'],
+                })
+
+            # 将字典转换为列表
+            tree_data = list(project_dict.values())
+
+            return tree_data
+        except Exception as e:
+            db.session.rollback()
+            raise ValueError(f"查询工程数据失败: {str(e)}")
