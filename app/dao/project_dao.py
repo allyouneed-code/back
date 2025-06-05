@@ -34,7 +34,14 @@ class ProjectDAO:
     def add_project(project_data):
         """添加新项目"""
         try:
-            new_project = Project(**project_data)
+            new_project = Project(
+                id=project_data["id"],
+                user_id=project_data['isDeleted'],
+                login_name=user.get('loginName'),
+                user_name=user.get('userName'),
+                create_time=datetime.now(),
+                update_time=datetime.now()
+            )
             db.session.add(new_project)
             db.session.commit()
             return new_project
@@ -56,6 +63,19 @@ class ProjectDAO:
         except SQLAlchemyError as e:
             db.session.rollback()
             raise DatabaseError(f"更新项目失败: {str(e)}")
+
+    @staticmethod
+    def has_engineering(project_id):
+        """检查项目是否有关联工程"""
+        try:
+            from app.models.engineering import Engineering
+            engineering = Engineering.query.filter_by(
+                project_id=project_id,
+                is_deleted=0
+            ).first()
+            return engineering is not None
+        except SQLAlchemyError as e:
+            raise DatabaseError(f"检查项目工程关系失败: {str(e)}")
 
     @staticmethod
     def delete_project(project_id):
