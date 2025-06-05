@@ -3,6 +3,7 @@ from app.extensions import db
 from app.models.project import Project
 from app.exceptions import DatabaseError
 from sqlalchemy.exc import SQLAlchemyError
+from app.models.engineering import Engineering
 
 class ProjectDAO:
     @staticmethod
@@ -83,7 +84,6 @@ class ProjectDAO:
     def has_engineering(project_id):
         """检查项目是否有关联工程"""
         try:
-            from app.models.engineering import Engineering
             engineering = Engineering.query.filter_by(
                 project_id=project_id,
                 is_deleted=0
@@ -105,3 +105,12 @@ class ProjectDAO:
         except SQLAlchemyError as e:
             db.session.rollback()
             raise DatabaseError(f"删除项目失败: {str(e)}")
+
+    @staticmethod
+    def get_engineerings_by_project_id(project_id):
+        """根据项目ID获取项目下的所有工程"""
+        try:
+            engineerings = Engineering.query.filter_by(project_id=project_id, is_deleted=0).all()
+            return engineerings
+        except SQLAlchemyError as e:
+            raise DatabaseError(f"获取项目工程失败: {str(e)}")

@@ -1,4 +1,6 @@
 from flask import jsonify, request
+
+from app.exceptions import DatabaseError
 from app.services.project_services import ProjectService
 from app.utils.response import ApiResponse
 from app.extensions import api
@@ -63,3 +65,18 @@ class ProjectResource(Resource):
             print(ApiResponse.success)
             return ApiResponse.success({"msg": message})
         return ApiResponse.error({"msg": message})
+
+    @project_ns.route('/<project_id>/engineerings')
+    class ProjectEngineeringResource(Resource):
+        @project_ns.doc('get_project_engineerings')
+        @project_ns.response(200, '成功')
+        @project_ns.response(404, '项目未找到')
+        def get(self, project_id):
+            """获取项目下的所有工程"""
+            try:
+                engineerings = ProjectService.get_engineerings_by_project_id(project_id)
+                if engineerings:
+                    return ApiResponse.success([engineering.to_dict() for engineering in engineerings])
+                return ApiResponse.error({"msg": "未找到相关工程"})
+            except DatabaseError as e:
+                return ApiResponse.error({"msg": str(e)})
