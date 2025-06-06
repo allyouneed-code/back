@@ -12,6 +12,7 @@ project_ns = api.namespace('projects', description='项目相关操作')
 
 @project_ns.route('')
 class ProjectListResource(Resource):
+    @login_required
     @project_ns.doc('get_projects')
     @project_ns.response(200, '成功')
     def get(self):
@@ -19,6 +20,7 @@ class ProjectListResource(Resource):
         projects = ProjectService.get_all_projects()
         return ApiResponse.success([project.to_dict() for project in projects])
 
+    @login_required
     @project_ns.doc(description="创建项目")
     @project_ns.response(201, '创建成功')
     @project_ns.response(400, '请求参数错误')
@@ -31,6 +33,7 @@ class ProjectListResource(Resource):
 @project_ns.route('/<project_id>')
 @project_ns.doc(params={'project_id': '项目ID'})
 class ProjectResource(Resource):
+    @login_required
     @project_ns.doc('get_project')
     @project_ns.response(200, '成功')
     @project_ns.response(404, '项目未找到')
@@ -41,6 +44,7 @@ class ProjectResource(Resource):
             return ApiResponse.success(project.to_dict(), "项目已找到")
         return ApiResponse.error({"msg": "Project not found"})
 
+    @login_required
     @project_ns.doc('update_project')
     @project_ns.response(200, '更新成功')
     @project_ns.response(404, '项目未找到')
@@ -54,6 +58,7 @@ class ProjectResource(Resource):
             return ApiResponse.success(project.to_dict())
         return ApiResponse.error({"msg": "Project not found"})
 
+    @login_required
     @project_ns.doc('delete_project')
     @project_ns.response(200, '删除成功')
     @project_ns.response(404, '项目未找到')
