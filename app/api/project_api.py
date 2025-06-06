@@ -15,10 +15,11 @@ class ProjectListResource(Resource):
     @login_required
     @project_ns.doc('get_projects')
     @project_ns.response(200, '成功')
+    @login_required
     def get(self):
         """获取项目列表"""
         projects = ProjectService.get_all_projects()
-        return ApiResponse.success([project.to_dict() for project in projects])
+        return ApiResponse.success([project for project in projects])
 
     @login_required
     @project_ns.doc(description="创建项目")

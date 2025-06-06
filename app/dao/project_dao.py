@@ -4,14 +4,41 @@ from app.models.project import Project
 from app.exceptions import DatabaseError
 from sqlalchemy.exc import SQLAlchemyError
 from app.models.engineering import Engineering
+from app.models.user import User
 
 class ProjectDAO:
     @staticmethod
     def get_all_projects():
         """获取所有项目"""
         try:
-            projects = Project.query.filter_by(is_deleted=0).all()
-            return projects
+            projects = db.session.query(
+                Project,
+                User.user_name
+            ).join(
+                User,
+                Project.user_id == User.user_id
+            ).filter(
+                Project.is_deleted == 0
+            ).all()
+            # 将查询结果转换为字典列表
+            result = []
+            for project, user_name in projects:
+                print(type(project))
+                project_dict = {
+                    "projectId": project.project_id,
+                    "projectName": project.project_name,
+                    "projectDescription": project.project_description,
+                    "startTime": project.start_time,
+                    "endTime": project.end_time,
+                    "projectStatus": project.project_status,
+                    "projectTemplate": project.project_template,
+                    "userId": project.user_id,
+                    "userName": user_name
+                }
+                print(type(project_dict))
+                result.append(project_dict)
+            
+            return result
         except SQLAlchemyError as e:
             raise DatabaseError(f"获取项目列表失败: {str(e)}")
 

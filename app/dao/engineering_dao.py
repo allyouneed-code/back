@@ -136,6 +136,7 @@ class EngineeringDao:
                 Project.end_time.label("project_end_time"),
                 Project.project_status.label("project_status"),
                 Project.project_template,
+                Project.user_id.label("pro_user_id"),
                 Engineering.engineering_id,
                 Engineering.engineering_name,
                 Engineering.test_level,
@@ -174,6 +175,7 @@ class EngineeringDao:
                         "project_end_time": row['project_end_time'],
                         "project_status": row['project_status'],
                         "project_template": row['project_template'],
+                        "pro_user_id": row['pro_user_id'],
                         "children": []
                     }
                 project_dict[project_id]["children"].append({
