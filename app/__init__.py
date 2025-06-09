@@ -2,6 +2,7 @@ from flask import Flask
 from app.extensions import init_extensions
 from config import config
 from app.api import register_blueprints
+from app.middleware.auth import init_permissions
 
 def create_app(config_name='development'):
     app = Flask(__name__)
@@ -12,5 +13,8 @@ def create_app(config_name='development'):
     
     # 注册蓝图
     register_blueprints(app)
+    
+    # 初始化权限
+    init_permissions(app)
 
     return app
