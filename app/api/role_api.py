@@ -16,7 +16,7 @@ class RoleListResource(Resource):
     def get(self):
         """获取角色列表"""
         roles = RoleService.get_all_roles()
-        return ApiResponse.success([role.to_dict() for role in roles])
+        return ApiResponse.success(roles)
 
     @login_required
     @role_ns.doc(description="创建角色")
