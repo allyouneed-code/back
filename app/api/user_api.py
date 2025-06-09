@@ -5,6 +5,7 @@ from app.services.user_services import UserServices
 from app.utils.response import ApiResponse
 from app.extensions import api
 from flask_restx import Resource, reqparse,fields
+from app.middleware.auth import register_permission
 
 # 创建命名空间
 user_ns = api.namespace('users', description='用户相关操作')
@@ -38,6 +39,7 @@ class UserListResource(Resource):
     @user_ns.response(401, '未登录')
     @user_ns.response(403, '未授权')
     @user_ns.expect(user_model)
+    @register_permission('PERM_USER_ADD',0,"新增用户")
     def post(self):
         """创建新用户"""
         data = request.get_json()
@@ -50,6 +52,7 @@ class UserResource(Resource):
     @user_ns.doc('get_user')
     @user_ns.response(200, '成功')
     @user_ns.response(404, '用户未找到')
+    @register_permission('PERM_USER_FIND',3, "查找用户")
     def get(self, user_id):
         """获取指定用户信息"""
         user = UserServices.get_user_by_id(user_id)
