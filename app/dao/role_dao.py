@@ -8,7 +8,9 @@ class RoleDAO:
     def get_all_roles():
         """获取所有角色"""
         try:
-            return Role.query.all()
+            role_list=Role.query.all()
+            roles_data=[role.to_dict() for role in role_list]
+            return roles_data
         except SQLAlchemyError as e:
             raise DatabaseError("Failed to retrieve roles") from e
 
