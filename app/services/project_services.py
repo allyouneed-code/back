@@ -45,7 +45,7 @@ class ProjectService:
 
         # 设置project_Id和id
         project_data["id"] = helpers.Helper.generate_uuid()
-        project_data["projectId"] = helpers.Helper.generate_id("GC")
+        project_data["projectId"] = helpers.Helper.generate_id("XM")
 
         # 检查项目名称是否已存在
         if ProjectDAO.get_project_by_name(project_data['projectName']):
