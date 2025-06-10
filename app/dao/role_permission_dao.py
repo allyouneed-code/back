@@ -3,6 +3,7 @@ from app.models.role_permission_connection import RolePermissionConnection
 from app.models.permission import Permission
 from app.exceptions import DatabaseError
 from sqlalchemy.exc import SQLAlchemyError
+import uuid
 
 class RolePermissionDAO:
     @staticmethod
@@ -37,6 +38,7 @@ class RolePermissionDAO:
                 return existing.to_dict()
             
             new_connection = RolePermissionConnection(
+                id=str(uuid.uuid4()),
                 role_id=role_id,
                 permission_id=permission_id
             )
@@ -75,6 +77,7 @@ class RolePermissionDAO:
             # 添加新的权限
             for permission_id in permission_ids:
                 new_connection = RolePermissionConnection(
+                    id=str(uuid.uuid4()),
                     role_id=role_id,
                     permission_id=permission_id
                 )
