@@ -4,6 +4,7 @@ from app.api.project_api import project_ns
 from app.api.document_api import document_ns
 from app.api.user_group import group_ns
 from app.api.role_api import role_ns
+from app.api.role_permission_api import role_permission_ns
 from app.extensions import api
 
 def register_blueprints(app):
@@ -14,3 +15,4 @@ def register_blueprints(app):
     api.add_namespace(document_ns)
     api.add_namespace(group_ns)
     api.add_namespace(role_ns)
+    api.add_namespace(role_permission_ns)

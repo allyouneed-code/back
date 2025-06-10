@@ -3,6 +3,9 @@ from app.models.role import Role
 from app.exceptions import DatabaseError
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.utils.tools import Tools
+
+
 class RoleDAO:
     @staticmethod
     def get_all_roles():
@@ -18,7 +21,7 @@ class RoleDAO:
     def get_role_by_id(role_id):
         """根据ID获取角色"""
         try:
-            return Role.query.get(role_id)
+            return Role.query.filter(Role.role_id==role_id)
         except SQLAlchemyError as e:
             raise DatabaseError(f"Failed to retrieve role with ID {role_id}") from e
 
@@ -28,6 +31,7 @@ class RoleDAO:
         try:
             new_role = Role(
                 id=role_data.get('id'),
+                role_id=Tools.generate_id('RL'),
                 role_name=role_data.get('role_name'),
                 role_description=role_data.get('role_description'),
                 role_scope=role_data.get('role_scope'),
@@ -44,7 +48,7 @@ class RoleDAO:
     def update_role(role_id, role_data):
         """更新角色信息"""
         try:
-            role = Role.query.get(role_id)
+            role = Role.query.filter(Role.role_id==role_id)
             if role:
                 role.role_name = role_data.get('role_name', role.role_name)
                 role.role_description = role_data.get('role_description', role.role_description)
@@ -59,7 +63,7 @@ class RoleDAO:
     def delete_role(role_id):
         """删除角色"""
         try:
-            role = Role.query.get(role_id)
+            role = Role.query.filter(Role.role_id==role_id)
             if role:
                 db.session.delete(role)
                 db.session.commit()
