@@ -3,7 +3,7 @@ from flask_restx import Resource, fields
 from app.extensions import api
 from app.services.role_permission_service import RolePermissionService
 from app.utils.response import ApiResponse
-from app.middleware.auth import login_required, register_permission
+from app.middleware.auth import login_required, register_permission, require_permission
 
 # 创建命名空间
 role_permission_ns = api.namespace('role-permissions', description='角色权限关联操作')
@@ -16,6 +16,7 @@ permission_ids_model = role_permission_ns.model('PermissionIds', {
 @role_permission_ns.route('/permissions')
 class AllPermissionsResource(Resource):
     @login_required
+    @require_permission('PERM_PERMISSION_VIEW')
     @register_permission('PERM_PERMISSION_VIEW', 3, '查看所有权限')
     @role_permission_ns.doc('get_all_permissions')
     @role_permission_ns.response(200, '成功')
@@ -28,6 +29,7 @@ class AllPermissionsResource(Resource):
 @role_permission_ns.doc(params={'role_id': '角色ID'})
 class RolePermissionResource(Resource):
     @login_required
+    @require_permission('PERM_ROLE_PERMISSION_VIEW')
     @register_permission('PERM_ROLE_PERMISSION_VIEW', 3, '查看角色权限')
     @role_permission_ns.doc('get_role_permissions')
     @role_permission_ns.response(200, '成功')
@@ -37,6 +39,7 @@ class RolePermissionResource(Resource):
         return ApiResponse.success(permissions)
 
     @login_required
+    @require_permission('PERM_ROLE_PERMISSION_UPDATE')
     @register_permission('PERM_ROLE_PERMISSION_UPDATE', 2, '更新角色权限')
     @role_permission_ns.doc('update_role_permissions')
     @role_permission_ns.expect(permission_ids_model)
@@ -56,6 +59,7 @@ class RolePermissionResource(Resource):
 @role_permission_ns.doc(params={'role_id': '角色ID', 'permission_id': '权限ID'})
 class RolePermissionConnectionResource(Resource):
     @login_required
+    @require_permission('PERM_ROLE_PERMISSION_ADD')
     @register_permission('PERM_ROLE_PERMISSION_ADD', 0, '添加角色权限')
     @role_permission_ns.doc('add_permission_to_role')
     @role_permission_ns.response(200, '添加成功')
@@ -65,6 +69,7 @@ class RolePermissionConnectionResource(Resource):
         return ApiResponse.success(result)
 
     @login_required
+    @require_permission('PERM_ROLE_PERMISSION_DELETE')
     @register_permission('PERM_ROLE_PERMISSION_DELETE', 1, '删除角色权限')
     @role_permission_ns.doc('remove_permission_from_role')
     @role_permission_ns.response(200, '删除成功')
