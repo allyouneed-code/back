@@ -34,15 +34,17 @@ class UserGroupDao:
         for group_id, user_id, user_name in user_group_members:
             if group_id not in members_dict:
                 members_dict[group_id] = []
-            members_dict[group_id].append({"id": user_id, "username": user_name})
+            members_dict[group_id].append({"userId": user_id, "userName": user_name})
 
         # 返回结构为列表：[{用户组信息}, ...]
         return [
             {
-                "d": group.user_group_id,
-                "name": group.user_group_name,
+                "groupId": group.user_group_id,
+                "groupName": group.user_group_name,
                 "members": members_dict.get(group.user_group_id, []),
-                "number": user_count
+                "number": user_count,
+                "description":group.user_group_description,
+                "createTime":group.user_group_creation_time
             }
             for group, user_count in result
         ]
