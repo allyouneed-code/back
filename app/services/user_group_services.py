@@ -5,7 +5,7 @@ class UserGroupServices:
     def get_user_group():
         # 获取所有用户组
         group = UserGroupDao.get_user_group()
-        return [g.to_dict() for g in group] if group else []
+        return group
 
     @staticmethod
     def get_users(user_group_id):
