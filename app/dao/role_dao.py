@@ -26,16 +26,16 @@ class RoleDAO:
             raise DatabaseError(f"Failed to retrieve role with ID {role_id}") from e
 
     @staticmethod
-    def create_role(role_data):
+    def create_role_dao(role_data):
         """创建新角色"""
         try:
             new_role = Role(
-                id=role_data.get('id'),
-                role_id=Tools.generate_id('RL'),
-                role_name=role_data.get('role_name'),
-                role_description=role_data.get('role_description'),
-                role_scope=role_data.get('role_scope'),
-                create_time=role_data.get('create_time')
+                id=role_data['id'],
+                role_id=role_data['roleId'],
+                role_name=role_data['roleName'],
+                role_description=role_data['roleDescription'],
+                role_scope=role_data['roleScope'],
+                create_time=role_data['createTime']
             )
             db.session.add(new_role)
             db.session.commit()
@@ -71,3 +71,11 @@ class RoleDAO:
         except SQLAlchemyError as e:
             db.session.rollback()
             raise DatabaseError(f"Failed to delete role with ID {role_id}") from e
+
+    @staticmethod
+    def get_role_by_name(role_name):
+        """根据角色名称获取项目"""
+        try:
+            return Role.query.filter_by(role_name=role_name).first()
+        except SQLAlchemyError as e:
+            raise DatabaseError(f"获取项目失败: {str(e)}")
