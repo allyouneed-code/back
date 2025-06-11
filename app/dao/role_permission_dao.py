@@ -86,6 +86,8 @@ class RolePermissionDAO:
             if not role:
                 raise DatabaseError(f"角色 {role_id} 不存在")
 
+            # 添加新的权限
+            new_connections = []
             # 删除现有的所有权限
             RolePermissionConnection.query.filter_by(role_id=role_id).delete()
             
@@ -97,9 +99,12 @@ class RolePermissionDAO:
                     permission_id=permission_id
                 )
                 db.session.add(new_connection)
+                new_connections.append(new_connection)
             
             db.session.commit()
-            return True
+            # 返回更新后的权限列表
+            updated_permissions = [conn.permission_id for conn in new_connections]
+            return updated_permissions
         except SQLAlchemyError as e:
             db.session.rollback()
             raise DatabaseError(f"更新角色权限失败: {str(e)}")

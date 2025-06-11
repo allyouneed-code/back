@@ -54,7 +54,6 @@ class ProjectResource(Resource):
     def put(self, project_id):
         """更新项目信息"""
         data = request.get_json()
-        print("前端返回的项目数据",data)
         project = ProjectService.update_project(project_id, data)
         if project:
             return ApiResponse.success(project.to_dict())
