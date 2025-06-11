@@ -86,6 +86,15 @@ class ProjectDAO:
         """更新项目信息"""
         try:
             project = Project.query.filter_by(project_id=project_id, is_deleted=0).first()
+            if not project:
+                return None  # 项目不存在
+            # 检查项目名称是否重复
+            existing_project = Project.query.filter(
+                Project.project_name == update_data.get('projectName'),
+                Project.project_id != project_id
+            ).first()
+            if existing_project:
+                raise ValueError("项目名称已存在")
             if project:
                 # 将驼峰式字段名转换为蛇形命名
                 converted_data = {

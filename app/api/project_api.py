@@ -28,6 +28,7 @@ class ProjectListResource(Resource):
     def post(self):
         """创建新项目（接口方法描述）"""
         data = request.get_json()
+        print(data)
         project = ProjectService.add_project(data)
         return ApiResponse.success(project.to_dict(),"创建成功")
 
@@ -53,7 +54,6 @@ class ProjectResource(Resource):
     def put(self, project_id):
         """更新项目信息"""
         data = request.get_json()
-        print("前端返回的项目数据",data)
         project = ProjectService.update_project(project_id, data)
         if project:
             return ApiResponse.success(project.to_dict())
