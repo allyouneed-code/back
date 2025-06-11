@@ -1,5 +1,7 @@
 from flask import request
 from flask_restx import Resource, fields
+
+from app.exceptions import DatabaseError
 from app.extensions import api
 from app.services.role_permission_service import RolePermissionService
 from app.utils.response import ApiResponse
@@ -13,7 +15,7 @@ permission_ids_model = role_permission_ns.model('PermissionIds', {
     'permissionIds': fields.List(fields.String, required=True, description='权限ID列表')
 })
 
-@role_permission_ns.route('/permissions')
+@role_permission_ns.route('')
 class AllPermissionsResource(Resource):
     @login_required
     @require_permission('PERM_PERMISSION_VIEW')
@@ -38,6 +40,9 @@ class RolePermissionResource(Resource):
         permissions = RolePermissionService.get_role_permissions(role_id)
         return ApiResponse.success(permissions)
 
+
+@role_permission_ns.route('/<string:role_id>')
+class RolePermissionResource(Resource):
     @login_required
     @require_permission('PERM_ROLE_PERMISSION_UPDATE')
     @register_permission('PERM_ROLE_PERMISSION_UPDATE', 2, '更新角色权限')
@@ -49,11 +54,14 @@ class RolePermissionResource(Resource):
         data = request.get_json()
         if not data or 'permissionIds' not in data:
             return ApiResponse.error({"msg": "请求参数错误"}, 400)
-        
-        success = RolePermissionService.update_role_permissions(role_id, data['permissionIds'])
-        if success:
-            return ApiResponse.success({"msg": "更新成功"})
-        return ApiResponse.error({"msg": "更新失败"}, 400)
+        try:
+            updated_permissions = RolePermissionService.update_role_permissions(role_id, data['permissionIds'])
+            if updated_permissions:
+                return ApiResponse.success({"permissions": updated_permissions}, "更新成功")
+            return ApiResponse.error({"msg": "更新失败"}, 400)
+        except DatabaseError as e:
+            return ApiResponse.error({"msg": str(e)}, 500)
+
 
 @role_permission_ns.route('/<string:role_id>/permissions/<string:permission_id>')
 @role_permission_ns.doc(params={'role_id': '角色ID', 'permission_id': '权限ID'})
