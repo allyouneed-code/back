@@ -23,17 +23,17 @@ class EngineeringDao:
         new_engineering = Engineering(
             # id =Tools.generate_id(PROJECT_ID),
             id=engineering_data['id'],
-            engineering_id=engineering_data['engineering_id'],
-            project_id=engineering_data['project_id'],
-            user_id=engineering_data['user_id'],
-            engineering_name=engineering_data['engineering_name'],
-            test_level=engineering_data['test_level'],
-            user_group_id=engineering_data['user_group_id'],
-            create_time=datetime.strptime(engineering_data['create_time'], '%Y-%m-%d %H:%M:%S'),
-            end_time=datetime.strptime(engineering_data['end_time'], '%Y-%m-%d %H:%M:%S'),
-            engineering_description=engineering_data['engineering_description'],
-            engineering_status=engineering_data['engineering_status'],
-            is_deleted=engineering_data.get('is_deleted', 0)  # 提供默认值
+            engineering_id=engineering_data['engineeringId'],
+            project_id=engineering_data['projectId'],
+            user_id=engineering_data['userId'],
+            engineering_name=engineering_data['engineeringName'],
+            test_level=engineering_data['testLevel'],
+            user_group_id=engineering_data['userGroupId'],
+            create_time=engineering_data['createTime'],
+            end_time=engineering_data['endTime'],
+            engineering_description=engineering_data['engineeringDescription'],
+            engineering_status=engineering_data['engineeringStatus'],
+            is_deleted=engineering_data.get('isDeleted', 0)  # 提供默认值
         )
         db.session.add(new_engineering)
         db.session.commit()

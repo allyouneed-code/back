@@ -22,7 +22,7 @@ class UserGroupDao:
         user_group_members = (
             db.session.query(
                 UserGroupConnection.user_group_id,
-                User.id.label("user_id"),
+                User.user_id.label("user_id"),
                 User.user_name
             )
             .join(User, UserGroupConnection.user_id == User.user_id)
