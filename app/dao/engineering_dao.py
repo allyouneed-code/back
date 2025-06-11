@@ -161,12 +161,14 @@ class EngineeringDao:
 
             # 将查询结果转换为字典列表
             results = [row._asdict() for row in results]
+            print("查询到项目的结果",results)
 
             # 构建树形结构
             project_dict = {}
             for row in results:
                 project_id = row['project_id']
                 if project_id not in project_dict:
+                    # 如果项目ID不在字典中，初始化项目信息
                     project_dict[project_id] = {
                         "project_id": row['project_id'],
                         "project_name": row['project_name'],
@@ -176,8 +178,9 @@ class EngineeringDao:
                         "project_status": row['project_status'],
                         "project_template": row['project_template'],
                         "pro_user_id": row['pro_user_id'],
-                        "children": []
+                        "children": []  # 初始化子工程列表
                     }
+                # 将工程信息添加到对应项目的子工程列表中
                 project_dict[project_id]["children"].append({
                     "engineering_id": row['engineering_id'],
                     "engineering_name": row['engineering_name'],
