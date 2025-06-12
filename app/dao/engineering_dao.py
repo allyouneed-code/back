@@ -1,5 +1,8 @@
 import uuid
 from datetime import datetime
+
+from sqlalchemy.exc import SQLAlchemyError
+
 from app.extensions import db
 from app.models.engineering import Engineering
 from app.models.project import Project
@@ -74,32 +77,32 @@ class EngineeringDao:
 
         try:
             # 更新字段（仅当字段存在于 data 中时才更新）
-            if 'engineering_name' in data:
-                data1.engineering_name = data['engineering_name']
-            if 'user_group_id' in data:
-                data1.user_group_id = data['user_group_id']
-            if 'create_time' in data:
+            if 'engineeringName' in data:
+                data1.engineering_name = data['engineeringName']
+            if 'userGroupId' in data:
+                data1.user_group_id = data['userGroupId']
+            if 'createTime' in data:
                 try:
-                    data1.create_time = datetime.strptime(data['create_time'], '%Y-%m-%d %H:%M:%S')
+                    data1.create_time = datetime.strptime(data['createTime'], '%Y-%m-%d')
                 except ValueError:
-                    raise ValueError("日期格式错误，应为 'YYYY-MM-DD HH:MM:SS'")
-            if 'end_time' in data:
+                    raise ValueError("日期格式错误，应为 'YYYY-MM-DD'")
+            if 'endTime' in data:
                 try:
-                    data1.end_time = datetime.strptime(data['end_time'], '%Y-%m-%d %H:%M:%S')
+                    data1.end_time = datetime.strptime(data['endTime'], '%Y-%m-%d')
                 except ValueError:
-                    raise ValueError("日期格式错误，应为 'YYYY-MM-DD HH:MM:SS'")
-            if 'engineering_description' in data:
-                data1.engineering_description = data['engineering_description']
+                    raise ValueError("日期格式错误，应为 'YYYY-MM-DD'")
+            if 'engineeringDescription' in data:
+                data1.engineering_description = data['engineeringDescription']
 
             # 可选：更新操作用户、时间等审计字段（如果有）
-            # data1.updated_by = data.get('updated_by')
+            # data1.updated_by = data.get('updatedBy')
             # data1.update_time = datetime.now()
 
             # 提交更改
             db.session.commit()
             db.session.refresh(data1)  # 可选
             return data1
-        except TypeError as e:
+        except SQLAlchemyError as e:
             db.session.rollback()
             raise ValueError("更新失败，可能违反了数据库约束") from e
 
