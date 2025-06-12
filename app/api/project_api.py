@@ -68,7 +68,6 @@ class ProjectResource(Resource):
         """删除项目"""
         success, message = ProjectService.delete_project(project_id)
         if success:
-            print(ApiResponse.success)
             return ApiResponse.success({"msg": message})
         return ApiResponse.error({"msg": message})
 
