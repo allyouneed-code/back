@@ -62,6 +62,14 @@ class ProjectDAO:
     def add_project(project_data):
         """添加新项目"""
         try:
+            # 检查项目名称是否重复
+            existing_project = Project.query.filter(
+                Project.project_name == project_data["projectName"],
+                Project.is_deleted == 0  # 假设 is_deleted 为 0 表示未删除
+            ).first()
+            if existing_project:
+                raise ValueError("项目名称已存在")
+
             new_project = Project(
                 id=project_data["id"],
                 user_id=project_data['userId'],
