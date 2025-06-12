@@ -1,8 +1,11 @@
+import uuid
+
 from app.extensions import db
 from app.models.role import Role
 from app.exceptions import DatabaseError
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.models.role_permission_connection import RolePermissionConnection
 from app.utils.tools import Tools
 
 
@@ -38,6 +41,22 @@ class RoleDAO:
                 create_time=role_data['createTime']
             )
             db.session.add(new_role)
+
+            # 添加新的权限
+            new_connections = []
+            # 删除现有的所有权限
+            RolePermissionConnection.query.filter_by(role_id=new_role.role_id).delete()
+
+            # 添加新的权限
+            for permission_id in role_data['permissionIds']:
+                new_connection = RolePermissionConnection(
+                    id=str(uuid.uuid4()),
+                    role_id=new_role.role_id,
+                    permission_id=permission_id
+                )
+                db.session.add(new_connection)
+                new_connections.append(new_connection)
+
             db.session.commit()
             return new_role
         except SQLAlchemyError as e:
@@ -69,6 +88,22 @@ class RoleDAO:
             for key, value in update_project.items():
                 if value is not None:  # 只更新非空值
                     setattr(role, key, value)
+
+            # 添加新的权限
+            new_connections = []
+            # 删除现有的所有权限
+            RolePermissionConnection.query.filter_by(role_id=role_id).delete()
+
+            # 添加新的权限
+            for permission_id in role_data['rolePermissions']:
+                new_connection = RolePermissionConnection(
+                    id=str(uuid.uuid4()),
+                    role_id=role_id,
+                    permission_id=permission_id
+                )
+                db.session.add(new_connection)
+                new_connections.append(new_connection)
+
             db.session.commit()
             return role  # 返回更新后的 Role 对象
         except ValueError as e:
