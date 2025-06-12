@@ -48,7 +48,7 @@ class Engineering_by_id(Resource):
         """获取指定工程信息"""
         engineering = EngineeringServices.get_engineering_by_id(engineering_id)
         if engineering:
-            return ApiResponse.success(engineering,"工程已找到")
+            return ApiResponse.success(engineering.to_dict(),"工程已找到")
         return ApiResponse.error("工程未找到", 404)
 
     def put(self,engineering_id):
