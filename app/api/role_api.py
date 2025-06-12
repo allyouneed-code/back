@@ -66,7 +66,7 @@ class RoleResource(Resource):
     @role_ns.response(400, '角色存在关联用户')
     def delete(self, role_id):
         """删除角色"""
-        success, message = RoleService.delete_role(role_id)
-        if success:
-            return ApiResponse.success({"msg": message})
-        return ApiResponse.error({"msg": message}, 400)
+        role = RoleService.delete_role(role_id)
+        if role:
+            return ApiResponse.success(message="删除成功",data=role.to_dict())
+        return ApiResponse.error({"msg":"删除失败"}, 400)

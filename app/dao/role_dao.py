@@ -6,7 +6,6 @@ from app.exceptions import DatabaseError
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.models.role_permission_connection import RolePermissionConnection
-from app.utils.tools import Tools
 
 
 class RoleDAO:
@@ -115,12 +114,19 @@ class RoleDAO:
 
     @staticmethod
     def delete_role(role_id):
-        """删除角色"""
+        """删除角色及其相关权限连接"""
         try:
-            role = Role.query.filter(Role.role_id==role_id)
-            if role:
-                db.session.delete(role)
-                db.session.commit()
+            # 查询角色
+            role = Role.query.filter_by(role_id=role_id).first()
+            if not role:
+                raise DatabaseError(f"Role with ID {role_id} does not exist")
+
+            # 删除角色相关的权限连接
+            RolePermissionConnection.query.filter_by(role_id=role_id).delete(synchronize_session=False)
+            # 删除角色
+            db.session.delete(role)
+            # 提交事务
+            db.session.commit()
             return role
         except SQLAlchemyError as e:
             db.session.rollback()
