@@ -4,7 +4,7 @@ from app.exceptions import DatabaseError
 class RolePermissionService:
     @staticmethod
     def get_role_permissions(role_id):
-        """获取角色的所有权限"""
+        """获取角色的所有权限1"""
         return RolePermissionDAO.get_role_permissions(role_id)
 
     @staticmethod
