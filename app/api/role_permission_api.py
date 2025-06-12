@@ -40,9 +40,6 @@ class RolePermissionResource(Resource):
         permissions = RolePermissionService.get_role_permissions(role_id)
         return ApiResponse.success(permissions)
 
-
-@role_permission_ns.route('/<string:role_id>')
-class RolePermissionResource(Resource):
     @login_required
     @require_permission('PERM_ROLE_PERMISSION_UPDATE')
     @register_permission('PERM_ROLE_PERMISSION_UPDATE', 2, '更新角色权限')
@@ -61,7 +58,6 @@ class RolePermissionResource(Resource):
             return ApiResponse.error({"msg": "更新失败"}, 400)
         except DatabaseError as e:
             return ApiResponse.error({"msg": str(e)}, 500)
-
 
 @role_permission_ns.route('/<string:role_id>/permissions/<string:permission_id>')
 @role_permission_ns.doc(params={'role_id': '角色ID', 'permission_id': '权限ID'})
