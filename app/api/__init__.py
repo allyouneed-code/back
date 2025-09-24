@@ -6,7 +6,8 @@ from app.api.user_group import group_ns
 from app.api.role_api import role_ns
 from app.api.role_permission_api import role_permission_ns
 from app.extensions import api
-
+from app.api.aaa import aaa_ns
+from app.api.log_api import log_ns
 def register_blueprints(app):
     # 注册 API 命名空间
     api.add_namespace(engineering_ns)
@@ -16,3 +17,5 @@ def register_blueprints(app):
     api.add_namespace(group_ns)
     api.add_namespace(role_ns)
     api.add_namespace(role_permission_ns)
+    api.add_namespace(aaa_ns)
+    api.add_namespace(log_ns)

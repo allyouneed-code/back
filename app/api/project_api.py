@@ -6,7 +6,7 @@ from app.utils.response import ApiResponse
 from app.extensions import api
 from flask_restx import Resource
 from app.middleware.auth import login_required
-
+from app.middleware.request_logging import log_action
 # 创建命名空间
 project_ns = api.namespace('projects', description='项目相关操作')
 
@@ -25,6 +25,7 @@ class ProjectListResource(Resource):
     @project_ns.doc(description="创建项目")
     @project_ns.response(201, '创建成功')
     @project_ns.response(400, '请求参数错误')
+    @log_action(module="项目管理", content_func=lambda: f" 新增了项目：{request.get_json()['projectName']}")
     def post(self):
         """创建新项目（接口方法描述）"""
         data = request.get_json()
