@@ -15,7 +15,6 @@ class ProjectListResource(Resource):
     @login_required
     @project_ns.doc('get_projects')
     @project_ns.response(200, '成功')
-    @login_required
     def get(self):
         """获取项目列表"""
         projects = ProjectService.get_all_projects()
@@ -25,7 +24,6 @@ class ProjectListResource(Resource):
     @project_ns.doc(description="创建项目")
     @project_ns.response(201, '创建成功')
     @project_ns.response(400, '请求参数错误')
-    @log_action(module="项目管理", content_func=lambda: f" 新增了项目：{request.get_json()['projectName']}")
     def post(self):
         """创建新项目（接口方法描述）"""
         data = request.get_json()
