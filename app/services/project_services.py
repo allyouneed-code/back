@@ -49,7 +49,7 @@ class ProjectService:
 
         # 检查项目名称是否已存在
         if ProjectDAO.get_project_by_name(project_data['projectName']):
-            raise BusinessError("项目名称已存在")
+            raise BusinessError("项目名称已存在",409)
 
         return ProjectDAO.add_project(project_data)
 

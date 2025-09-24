@@ -33,7 +33,8 @@ def require_auth(f):
                     'username': 'test_user',
                     'role': 'admin'
                 }
-                return f(*args, **kwargs)
+                # 不在 try 内调用视图函数，避免捕获业务异常
+                pass
             
             # 正常token验证逻辑
             verify_jwt_in_request()
@@ -65,7 +66,8 @@ def require_permission(permission_id):
                 # 检查是否为测试token
                 if token == current_app.config['TEST_TOKEN']:
                     # 测试token默认拥有所有权限
-                    return f(*args, **kwargs)
+                    # 不在 try 内调用视图函数，避免捕获业务异常
+                    pass
                 
                 # 正常token验证逻辑
                 verify_jwt_in_request()
@@ -89,9 +91,12 @@ def require_permission(permission_id):
                 if not has_permission:
                     raise AuthorizationError(f"没有 {permission.permission_name} 权限")
                 
-                return f(*args, **kwargs)
+                # 不在 try 内调用视图函数，避免捕获业务异常
+                pass
             except Exception as e:
                 raise AuthorizationError(str(e))
+            # 只有通过权限检查后，才执行视图函数（在 try/except 之外）
+            return f(*args, **kwargs)
         return decorated_function
     return decorator
 
@@ -115,7 +120,8 @@ def login_required(f):
                     'username': 'test_user',
                     'role': 'admin'
                 }
-                return f(*args, **kwargs)
+                # 不在 try 内调用视图函数，避免捕获业务异常
+                pass
             
             # 正常token验证逻辑
             verify_jwt_in_request()
@@ -126,9 +132,10 @@ def login_required(f):
                 raise AuthenticationError('用户不存在')
             
             g.user = user
-            return f(*args, **kwargs)
         except Exception as e:
             raise AuthenticationError(str(e))
+        # 在 try/except 之外执行视图函数，保留业务异常原始状态码
+        return f(*args, **kwargs)
     return decorated_function
 
 def get_current_user():
