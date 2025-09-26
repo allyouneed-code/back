@@ -11,6 +11,9 @@ class BaseConfig:
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=1)
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=30)
     
+    # 测试token配置
+    TEST_TOKEN = '1234567890'
+    
     # CORS配置
     CORS_ORIGINS = os.getenv('CORS_ORIGINS', '*').split(',')
     CORS_METHODS = os.getenv('CORS_METHODS', 'GET,POST,PUT,DELETE,OPTIONS').split(',')

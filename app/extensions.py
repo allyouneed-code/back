@@ -3,7 +3,7 @@ from flask_migrate import Migrate
 from flask_jwt_extended import JWTManager
 from flask_cors import CORS
 from flask_restx import Api
-from errors import register_error_handlers
+from app.errors import register_error_handlers
 
 # 初始化所有扩展
 db = SQLAlchemy()
@@ -11,10 +11,10 @@ migrate = Migrate()
 jwt = JWTManager()
 cors = CORS()
 api = Api(
-    title='API文档',
+    title='API文档1',
     version='1.0',
     description='测试分析与用例设计后端API文档',
-    doc='/docs'
+    doc='/docs',
 )
 
 def init_extensions(app):
