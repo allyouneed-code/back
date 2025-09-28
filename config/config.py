@@ -10,7 +10,7 @@ dotenv_path = {
 }.get(env, ".env.development")
 
 # 先加载基础配置
-load_dotenv(".env.base")
+load_dotenv(".env")
 # 再覆盖环境配置
 load_dotenv(dotenv_path, override=True)
 
