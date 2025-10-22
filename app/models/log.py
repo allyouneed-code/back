@@ -7,7 +7,7 @@ class Log(db.Model):
 
     id = db.Column(db.String(255), primary_key=True,nullable=False, comment='主键，无实际意义')
     log_id = db.Column(db.String(255), unique=True,nullable=False, comment='日志标识')
-    user_id = db.Column(db.Integer, nullable=False, comment='用户id')
+    user_id = db.Column(db.String(255), nullable=False, comment='用户id')
     operation_content = db.Column(db.String(255), nullable=False, comment='操作内容')
     operation_model = db.Column(db.String(255), nullable=False, comment='操作模块')
     ip_address = db.Column(db.String(255), nullable=False,comment='IP地址')

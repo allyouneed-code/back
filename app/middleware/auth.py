@@ -4,6 +4,7 @@ from flask import g, request, current_app
 from sqlalchemy.exc import SQLAlchemyError
 from app.extensions import api
 from ..exceptions.custom_exceptions import AuthenticationError, AuthorizationError
+from flask_jwt_extended.exceptions import NoAuthorizationError, InvalidHeaderError
 from ..models.user import User
 from ..utils.helpers import Helper
 from app.extensions import db
@@ -105,37 +106,25 @@ def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         try:
-            auth_header = request.headers.get('Authorization')
-            if not auth_header:
-                raise AuthenticationError('Missing authorization header')
-
-            # 解析token
-            token = auth_header.split(' ')[1]
-            
-            # 检查是否为测试token
-            if token == current_app.config['TEST_TOKEN']:
-                g.user = {
-                    'id': 1,
-                    'user_id': 'test_user_id',
-                    'username': 'test_user',
-                    'role': 'admin'
-                }
-                # 不在 try 内调用视图函数，避免捕获业务异常
-                pass
-            
-            # 正常token验证逻辑
+            # 使用 Flask-JWT-Extended 直接验证 token
             verify_jwt_in_request()
             user_id = get_jwt_identity()
+
+            # 查询用户
             user = User.query.filter_by(user_id=user_id).first()
-            
             if not user:
                 raise AuthenticationError('用户不存在')
-            
+
+            # 保存用户信息到 g
             g.user = user
-        except Exception as e:
-            raise AuthenticationError(str(e))
-        # 在 try/except 之外执行视图函数，保留业务异常原始状态码
+
+        except (NoAuthorizationError, InvalidHeaderError) as e:
+            # 仅捕获 JWT 相关异常
+            raise AuthenticationError(f'认证失败: {str(e)}')
+
+        # 其他异常（如数据库错误）直接抛出，保留原始状态码
         return f(*args, **kwargs)
+
     return decorated_function
 
 def get_current_user():

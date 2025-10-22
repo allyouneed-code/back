@@ -6,6 +6,7 @@ from app.utils.response import ApiResponse
 from app.extensions import api
 from flask_restx import Resource, reqparse,fields
 from app.middleware.auth import register_permission
+from app.services.user_services import UserServices
 
 # 创建命名空间
 user_ns = api.namespace('users', description='用户相关操作')
@@ -94,10 +95,13 @@ class AuthResource(Resource):
         if user:
             access_token = create_access_token(identity=user.user_id)
             refresh_token = create_refresh_token(identity=user.user_id)
+            rp = UserServices.get_user_roles_and_permissions(user.user_id)
             return ApiResponse.success({
                 'access_token': access_token,
                 'refresh_token': refresh_token,
-                'user': user.to_dict()
+                'user': user.to_dict(),
+                'roles': rp['roles'],
+                'permissions': rp['permissions']
             })
         return ApiResponse.error({"msg": "用户名或密码错误"})
 

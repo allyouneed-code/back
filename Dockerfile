@@ -18,11 +18,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 复制项目文件
 COPY . .
 
-# 设置 Flask 运行环境（可以被 docker-compose.yml 覆盖）
+# 设置 Flask 运行环境
 ENV FLASK_ENV=production
 ENV FLASK_APP=run.py
 
 RUN pip install gunicorn
 
-# 生产环境建议使用 Gunicorn
-CMD ["gunicorn", "-w", "8", "-b", "0.0.0.0:5000", "app:create_app()"]
+# 生产环境使用 Gunicorn，支持环境变量配置
+CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "--timeout", "120", "--keep-alive", "2", "--max-requests", "1000", "--max-requests-jitter", "100", "app:create_app()"]
